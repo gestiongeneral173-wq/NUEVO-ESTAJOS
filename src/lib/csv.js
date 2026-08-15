@@ -1,12 +1,20 @@
-// Exportacion a CSV compatible con Excel en configuracion espanola.
-export function descargarCSV(nombre, cabeceras, filas) {
-  const escapar = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const texto = [cabeceras, ...filas].map((f) => f.map(escapar).join(';')).join('\r\n');
-  const blob = new Blob(['\ufeff' + texto], { type: 'text/csv;charset=utf-8' });
+/**
+ * Descarga `filas` (array de arrays) como CSV. Lleva BOM para que Excel en
+ * Windows respete los acentos.
+ */
+export function descargarCSV(nombreArchivo, filas) {
+  const csv = filas
+    .map((fila) => fila.map((celda) => `"${String(celda).replace(/"/g, '""')}"`).join(","))
+    .join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nombre;
-  a.click();
+  const enlace = document.createElement("a");
+
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
   URL.revokeObjectURL(url);
 }

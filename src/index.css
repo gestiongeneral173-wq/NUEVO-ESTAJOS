@@ -2,28 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --pz-fondo: #F5F5F2;
-  --pz-linea: #E4E4DF;
-  --pz-tinta: #2C3E50;
-  --pz-medio: #5A6C7D;
-  --pz-suave: #8B98A5;
-  --pz-acento: #4A7C7E;
-  --pz-alerta: #A23B3B;
-  --pz-oro: #B8860B;
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: #f6f6f4;
+    color: #191b1a;
+    font-family:
+      "Instrument Sans",
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Cifras: monoespaciado tabular para que las columnas de números no bailen. */
+  .cifra {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid #2f5c46;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-html, body, #root { height: 100%; }
-body {
-  margin: 0;
-  background: var(--pz-fondo);
-  color: var(--pz-tinta);
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
+/* ==== Estilo definitivo (Pizarra) ====
+   Radios y sombras más secos que los de Tailwind por defecto. Va después de
+   `utilities` a propósito: pisa las utilidades generadas. */
+.rounded-lg {
+  border-radius: 0.3rem;
+}
+.rounded-xl {
+  border-radius: 0.4rem;
+}
+.rounded-t-2xl {
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+}
+.rounded-t-3xl {
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+}
+.shadow-raised {
+  --tw-shadow: 0 0 0 1px rgba(16, 24, 32, 0.08), 0 2px 6px rgba(16, 24, 32, 0.05);
+}
+.shadow-sheet {
+  --tw-shadow: 0 0 0 1px rgba(16, 24, 32, 0.1), 0 -4px 16px rgba(16, 24, 32, 0.08);
+}
+:focus-visible {
+  outline-color: #24597f;
 }
 
-.cifra { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
-.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+/* Animaciones usadas por el PIN y las hojas modales. */
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-6px);
+  }
+  40%,
+  60% {
+    transform: translateX(6px);
+  }
+}
 
-@keyframes subir { from { transform: translateY(12px); opacity: 0 } to { transform: none; opacity: 1 } }
-.subir { animation: subir 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
