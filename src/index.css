@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pz-fondo: #F5F5F2;
+  --pz-linea: #E4E4DF;
+  --pz-tinta: #2C3E50;
+  --pz-medio: #5A6C7D;
+  --pz-suave: #8B98A5;
+  --pz-acento: #4A7C7E;
+  --pz-alerta: #A23B3B;
+  --pz-oro: #B8860B;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--pz-fondo);
+  color: var(--pz-tinta);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cifra { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+
+@keyframes subir { from { transform: translateY(12px); opacity: 0 } to { transform: none; opacity: 1 } }
+.subir { animation: subir 220ms cubic-bezier(0.16, 1, 0.3, 1); }
