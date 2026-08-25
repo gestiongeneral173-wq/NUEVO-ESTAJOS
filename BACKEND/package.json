@@ -1,0 +1,14 @@
+{
+  "name": "estajos-backend",
+  "private": true,
+  "devDependencies": {
+    "supabase": "^2.115.0"
+  },
+  "scripts": {
+    "start": "supabase start",
+    "stop": "supabase stop",
+    "status": "supabase status",
+    "reset": "supabase db reset",
+    "push": "supabase db push"
+  }
+}

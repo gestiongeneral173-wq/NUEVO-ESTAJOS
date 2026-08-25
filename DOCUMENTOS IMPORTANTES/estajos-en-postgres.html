@@ -1,0 +1,946 @@
+<title>Estajos en Postgres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+  /* Mismos tokens que los otros dos documentos: son la identidad del proyecto,
+     no una decisión de esta página. Lo que cambia aquí es el peso tipográfico
+     —manda el monoespaciado, porque el contenido son nombres de columna— y que
+     los cuatro colores pasan a significar los cuatro grupos del esquema. */
+  :root {
+    --fondo:      #EEF1F4;
+    --papel:      #FFFFFF;
+    --papel-alt:  #F5F7F9;
+    --tinta:      #101820;
+    --tinta-2:    #3C4854;
+    --tinta-3:    #66707C;
+    --linea:      #D7DEE5;
+    --linea-2:    #E6EBF0;
+    --acero:      #24597F;
+    --acero-bg:   #E4EDF5;
+    --verde:      #2E6B52;
+    --verde-bg:   #E4F0EA;
+    --ocre:       #8A6234;
+    --ocre-bg:    #F7EFE4;
+    --ladrillo:   #A23B3B;
+    --ladrillo-bg:#F7E9E8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo:#0B1117; --papel:#121B23; --papel-alt:#16202A;
+      --tinta:#DEE6ED; --tinta-2:#AEBCC8; --tinta-3:#8494A2;
+      --linea:#24313D; --linea-2:#1C2731;
+      --acero:#79ADD8; --acero-bg:#16283A;
+      --verde:#78C2A0; --verde-bg:#14261F;
+      --ocre:#D6AA6E; --ocre-bg:#2B2317;
+      --ladrillo:#E08585; --ladrillo-bg:#2E1B1C;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo:#0B1117; --papel:#121B23; --papel-alt:#16202A;
+    --tinta:#DEE6ED; --tinta-2:#AEBCC8; --tinta-3:#8494A2;
+    --linea:#24313D; --linea-2:#1C2731;
+    --acero:#79ADD8; --acero-bg:#16283A;
+    --verde:#78C2A0; --verde-bg:#14261F;
+    --ocre:#D6AA6E; --ocre-bg:#2B2317;
+    --ladrillo:#E08585; --ladrillo-bg:#2E1B1C;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    background: var(--fondo); color: var(--tinta);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 17px; line-height: 1.6; margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hoja {
+    max-width: 1180px; margin: 0 auto;
+    padding: 0 clamp(18px, 4vw, 48px) 96px;
+    display: grid; grid-template-columns: 1fr; gap: 0 56px;
+  }
+  @media (min-width: 1080px) { .hoja { grid-template-columns: 200px minmax(0, 1fr); } }
+
+  .cabecera {
+    grid-column: 1 / -1; border-bottom: 2px solid var(--tinta);
+    padding: clamp(40px, 7vw, 76px) 0 22px; margin-bottom: 44px;
+  }
+  .sello {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--acero);
+    display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 20px;
+  }
+  h1 {
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 700;
+    font-size: clamp(2.3rem, 6.2vw, 4rem); line-height: 1.02;
+    letter-spacing: -.028em; text-wrap: balance; margin: 0 0 18px;
+  }
+  .entradilla {
+    font-size: clamp(1.02rem, 2.1vw, 1.18rem); color: var(--tinta-2);
+    max-width: 62ch; margin: 0;
+  }
+  .conteo {
+    margin-top: 28px; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 1px; background: var(--linea); border: 1px solid var(--linea);
+  }
+  .conteo div { background: var(--papel); padding: 13px 14px; }
+  .conteo .n {
+    font-family: "Archivo", sans-serif; font-weight: 700; font-size: 1.7rem;
+    line-height: 1; font-variant-numeric: tabular-nums; display: block; margin-bottom: 5px;
+  }
+  .conteo .et {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9.5px;
+    letter-spacing: .13em; text-transform: uppercase; color: var(--tinta-3);
+  }
+
+  .indice { display: none; }
+  @media (min-width: 1080px) {
+    .indice {
+      display: block; position: sticky; top: 32px; align-self: start;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11.5px; line-height: 1.5;
+      border-top: 1px solid var(--linea); padding-top: 14px;
+    }
+    .indice p {
+      margin: 0 0 12px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--tinta-3); font-size: 10px;
+    }
+    .indice a {
+      display: block; padding: 5px 0; color: var(--tinta-2);
+      text-decoration: none; border-bottom: 1px solid var(--linea-2);
+    }
+    .indice a:hover, .indice a:focus-visible { color: var(--acero); }
+  }
+
+  main { min-width: 0; }
+  section { margin-bottom: 66px; scroll-margin-top: 24px; }
+  .rotulo {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--acero); margin: 0 0 10px;
+  }
+  h2 {
+    font-family: "Archivo", sans-serif; font-weight: 700;
+    font-size: clamp(1.5rem, 3.4vw, 2.05rem); line-height: 1.12;
+    letter-spacing: -.02em; text-wrap: balance;
+    margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--tinta);
+  }
+  h3 {
+    font-family: "Archivo", sans-serif; font-weight: 600; font-size: 1.12rem;
+    letter-spacing: -.01em; text-wrap: balance; margin: 34px 0 12px;
+  }
+  p { max-width: 68ch; margin: 0 0 16px; }
+  main a { color: var(--acero); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 600; }
+  code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86em; }
+  p code, li code, td code, dd code {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    padding: .08em .34em; border-radius: 2px; white-space: nowrap;
+  }
+  ul.lista { max-width: 68ch; padding-left: 0; list-style: none; margin: 0 0 18px; }
+  ul.lista li { position: relative; padding-left: 20px; margin-bottom: 9px; }
+  ul.lista li::before {
+    content: ""; position: absolute; left: 3px; top: .62em;
+    width: 7px; height: 1px; background: var(--acero);
+  }
+
+  .mapa {
+    background: var(--papel); border: 1px solid var(--linea);
+    padding: clamp(16px, 3vw, 26px); margin: 0 0 24px; overflow-x: auto;
+  }
+  .mapa svg { display: block; min-width: 700px; width: 100%; height: auto; }
+
+  /* --- la ficha de una tabla --- */
+  .ficha {
+    background: var(--papel); border: 1px solid var(--linea);
+    border-left: 3px solid var(--grupo, var(--acero));
+    margin: 0 0 14px;
+  }
+  .ficha > header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px;
+    padding: 14px 18px 12px; border-bottom: 1px solid var(--linea-2);
+  }
+  .ficha h4 {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 1rem; font-weight: 600; margin: 0; color: var(--grupo, var(--acero));
+  }
+  .ficha .para { font-size: .9rem; color: var(--tinta-2); margin: 0; max-width: 58ch; }
+  .cols { margin: 0; padding: 4px 18px 14px; }
+  .col {
+    display: grid; grid-template-columns: minmax(0,13rem) minmax(0,11rem) 1fr;
+    gap: 2px 14px; padding: 5px 0; border-bottom: 1px solid var(--linea-2);
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px;
+    align-items: baseline;
+  }
+  .col:last-child { border-bottom: none; }
+  @media (max-width: 620px) { .col { grid-template-columns: 1fr; } }
+  .col .n { color: var(--tinta); font-weight: 500; word-break: break-word; }
+  .col .t { color: var(--tinta-3); }
+  .col .d { color: var(--tinta-2); font-family: "Source Serif 4", Georgia, serif; font-size: 13px; }
+  .col .pk, .col .fk {
+    font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+    padding: 1px 5px; margin-left: 6px; border: 1px solid currentColor; white-space: nowrap;
+  }
+  .col .pk { color: var(--acero); background: var(--acero-bg); }
+  .col .fk { color: var(--tinta-3); }
+
+  .marca {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9.5px;
+    letter-spacing: .11em; text-transform: uppercase;
+    padding: 2px 7px; border: 1px solid currentColor; white-space: nowrap;
+  }
+  .m-acero { color: var(--acero); background: var(--acero-bg); }
+  .m-verde { color: var(--verde); background: var(--verde-bg); }
+  .m-ocre { color: var(--ocre); background: var(--ocre-bg); }
+  .m-ladrillo { color: var(--ladrillo); background: var(--ladrillo-bg); }
+
+  .tabla-envoltura { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--linea); }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; background: var(--papel); }
+  th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px;
+    letter-spacing: .13em; text-transform: uppercase; color: var(--tinta-3);
+    text-align: left; font-weight: 500; padding: 11px 14px;
+    border-bottom: 1px solid var(--tinta); white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--linea-2); font-size: .92rem; vertical-align: top; }
+  td.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .sql {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px;
+    line-height: 1.65; color: var(--tinta-2); padding: 12px 14px; margin: 0 0 18px;
+    overflow-x: auto; white-space: pre;
+  }
+  .sql b { color: var(--ladrillo); font-weight: 600; }
+  .sql i { color: var(--verde); font-style: normal; font-weight: 600; }
+
+  .aviso {
+    background: var(--papel); border: 1px solid var(--linea);
+    border-top: 3px solid var(--ocre); padding: 18px 20px 4px; margin: 0 0 20px;
+  }
+  .aviso h4 { font-family: "Archivo", sans-serif; font-size: 1.02rem; font-weight: 600; margin: 0 0 9px; }
+  .aviso p { font-size: .93rem; }
+
+  :focus-visible { outline: 2px solid var(--acero); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="hoja">
+
+  <header class="cabecera">
+    <div class="sello">
+      <span>Referencia del esquema</span>
+      <span>25 ago 2026</span>
+      <span>migraciones 0001 – 0022</span>
+      <span>leído del catálogo, no de los ficheros</span>
+    </div>
+    <h1>Estajos en Postgres</h1>
+    <p class="entradilla">
+      Qué hay dentro de la base: cada tabla, cada columna, cada regla que vive en
+      Postgres y no en el navegador. Está sacado del catálogo de una base con las
+      veintidós migraciones aplicadas, así que describe lo que hay, no lo que
+      debería haber.
+    </p>
+    <div class="conteo">
+      <div><span class="n">16</span><span class="et">Tablas</span></div>
+      <div><span class="n">3</span><span class="et">Vistas</span></div>
+      <div><span class="n">46</span><span class="et">Funciones</span></div>
+      <div><span class="n">23</span><span class="et">Políticas RLS</span></div>
+      <div><span class="n">15</span><span class="et">Disparadores</span></div>
+      <div><span class="n">6</span><span class="et">Enumerados</span></div>
+    </div>
+  </header>
+
+  <nav class="indice" aria-label="Índice">
+    <p>Índice</p>
+    <a href="#mapa">El mapa</a>
+    <a href="#tipos">Los seis enumerados</a>
+    <a href="#identidad">Identidad y alcance</a>
+    <a href="#trabajo">El trabajo</a>
+    <a href="#dinero">El dinero</a>
+    <a href="#seguridad">Seguridad y rastro</a>
+    <a href="#vistas">Las tres vistas</a>
+    <a href="#funciones">Las funciones</a>
+    <a href="#rls">Quién ve qué</a>
+    <a href="#reglas">Reglas que sólo viven aquí</a>
+  </nav>
+
+  <main>
+
+    <!-- ================= MAPA ================= -->
+    <section id="mapa">
+      <p class="rotulo">Cómo se agrupa</p>
+      <h2>El mapa</h2>
+      <p>
+        Dieciséis tablas en cuatro grupos. No es una clasificación cosmética: el
+        grupo decide quién puede tocar cada tabla, si sus filas se sellan al
+        pagarse, y si sobreviven a una purga. Los colores de este documento son
+        esos cuatro grupos.
+      </p>
+
+      <div class="mapa">
+        <svg viewBox="0 0 780 430" role="img" aria-labelledby="mapa-t">
+          <title id="mapa-t">Las dieciséis tablas agrupadas en identidad, trabajo, dinero y seguridad, con sus claves foráneas</title>
+          <g font-family="IBM Plex Mono, monospace" font-size="11">
+
+            <!-- identidad -->
+            <rect x="8" y="8" width="764" height="70" fill="var(--acero-bg)" stroke="var(--acero)"/>
+            <text x="20" y="26" fill="var(--acero)" font-size="9.5" letter-spacing="1.4">IDENTIDAD Y ALCANCE · quién eres y a qué organización perteneces</text>
+            <rect x="20" y="36" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="30" y="55" fill="var(--tinta)">organizaciones</text>
+            <rect x="184" y="36" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="194" y="55" fill="var(--tinta)">perfiles</text>
+            <rect x="348" y="36" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="358" y="55" fill="var(--tinta)">ajustes</text>
+
+            <!-- trabajo -->
+            <rect x="8" y="92" width="764" height="112" fill="var(--verde-bg)" stroke="var(--verde)"/>
+            <text x="20" y="110" fill="var(--verde)" font-size="9.5" letter-spacing="1.4">EL TRABAJO · lo que pasó en el campo</text>
+            <rect x="20" y="120" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="30" y="139" fill="var(--tinta)">trabajadores</text>
+            <rect x="184" y="120" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="194" y="139" fill="var(--tinta)">vehiculos</text>
+            <rect x="348" y="120" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="358" y="139" fill="var(--tinta)">partes</text>
+            <rect x="20" y="160" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="30" y="179" fill="var(--tinta)">jornadas</text>
+            <rect x="184" y="160" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="194" y="179" fill="var(--tinta)">temporales</text>
+            <rect x="348" y="160" width="180" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="358" y="179" fill="var(--tinta)">plazas_vehiculo</text>
+
+            <!-- dinero -->
+            <rect x="8" y="218" width="764" height="112" fill="var(--ocre-bg)" stroke="var(--ocre)"/>
+            <text x="20" y="236" fill="var(--ocre)" font-size="9.5" letter-spacing="1.4">EL DINERO · lo que se debe y lo que se pagó</text>
+            <rect x="20" y="246" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="30" y="265" fill="var(--tinta)">adelantos</text>
+            <rect x="184" y="246" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="194" y="265" fill="var(--tinta)">pagos</text>
+            <rect x="20" y="286" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="30" y="305" fill="var(--tinta)">listas_pago</text>
+            <rect x="184" y="286" width="180" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="194" y="305" fill="var(--tinta)">listas_pago_items</text>
+
+            <!-- el sello -->
+            <line x1="95" y1="190" x2="95" y2="246" stroke="var(--ocre)" stroke-width="1.5"/>
+            <line x1="259" y1="190" x2="259" y2="246" stroke="var(--ocre)" stroke-width="1.5"/>
+            <line x1="438" y1="190" x2="438" y2="246" stroke="var(--ocre)" stroke-width="1.5"/>
+            <text x="470" y="222" fill="var(--ocre)" font-size="9.5" letter-spacing="1.1">pago_id · el sello que separa pendiente de pagado</text>
+
+            <!-- seguridad -->
+            <rect x="8" y="344" width="764" height="70" fill="var(--ladrillo-bg)" stroke="var(--ladrillo)"/>
+            <text x="20" y="362" fill="var(--ladrillo)" font-size="9.5" letter-spacing="1.4">SEGURIDAD Y RASTRO · quién entró y quién hizo qué</text>
+            <rect x="20" y="372" width="180" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="30" y="391" fill="var(--tinta)">pines_encargado</text>
+            <rect x="214" y="372" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="224" y="391" fill="var(--tinta)">intentos_pin</text>
+            <rect x="378" y="372" width="150" height="30" fill="var(--papel)" stroke="var(--linea)"/>
+            <text x="388" y="391" fill="var(--tinta)">auditoria</text>
+          </g>
+        </svg>
+      </div>
+
+      <p>
+        Trece de las dieciséis llevan <code>org_id</code> con
+        <code>on delete cascade</code> hacia <code>organizaciones</code>: es la
+        columna de la que cuelga todo el aislamiento entre empresas. Las tres que
+        no lo llevan son <code>organizaciones</code> misma,
+        <code>listas_pago_items</code> (cuelga de su lista) e
+        <code>intentos_pin</code>, que es anterior a saber quién eres.
+      </p>
+    </section>
+
+    <!-- ================= TIPOS ================= -->
+    <section id="tipos">
+      <p class="rotulo">Vocabulario cerrado</p>
+      <h2>Los seis enumerados</h2>
+      <p>
+        Donde un <code>text</code> habría admitido cualquier cosa, hay un tipo
+        enumerado. Añadir un valor nuevo es una migración, no un descuido.
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Tipo</th><th>Valores</th><th>Dónde</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">ciclo_pago</td><td class="mono">quincenal · mensual</td><td>El ciclo de una persona, de un pago y de una lista.</td></tr>
+            <tr><td class="mono">rol_usuario</td><td class="mono">admin · encargado</td><td><code>perfiles.rol</code>. Decide qué aplicación ves al entrar.</td></tr>
+            <tr><td class="mono">rol_en_parte</td><td class="mono">pasajero · chofer</td><td>Quién conducía ese día. Desde <code>0019</code>, <code>chofer</code> ya no toca la tarifa: da un <strong>plus fijo</strong> a quien cobre por debajo de <code>ajustes.umbral_chofer</code>.</td></tr>
+            <tr><td class="mono">origen_jornada</td><td class="mono">campo · central</td><td>Si la jornada la mandó un encargado o la apuntó la oficina.</td></tr>
+            <tr><td class="mono">tipo_lista</td><td class="mono">empleado · furgoneta</td><td>Qué se está repartiendo en esa lista de pago.</td></tr>
+            <tr><td class="mono">estado_lista</td><td class="mono">abierta · pagada · cancelada</td><td><code>generar_lista()</code> la deja en <code>pagada</code> de una vez: no hay estado intermedio.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= IDENTIDAD ================= -->
+    <section id="identidad">
+      <p class="rotulo">Grupo 1 de 4</p>
+      <h2>Identidad y alcance <span class="marca m-acero">3 tablas</span></h2>
+      <p>
+        Todo el aislamiento entre empresas cuelga de una sola fila:
+        <code>perfiles</code>, que ata tu usuario de Supabase a una organización
+        y a un rol. Las cuatro funciones que leen esa fila —<code>mi_org()</code>,
+        <code>mi_rol()</code>, <code>mi_trabajador()</code>,
+        <code>es_admin()</code>— aparecen en casi todas las políticas.
+      </p>
+
+      <div class="ficha" style="--grupo: var(--acero)">
+        <header>
+          <h4>organizaciones</h4>
+          <p class="para">La empresa. Una fila por cliente; todo lo demás cuelga de aquí.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d">gen_random_uuid()</span></div>
+          <div class="col"><span class="n">nombre</span><span class="t">text</span><span class="d"></span></div>
+          <div class="col"><span class="n">moneda</span><span class="t">text</span><span class="d">EUR por defecto</span></div>
+          <div class="col"><span class="n">creado_at</span><span class="t">timestamptz</span><span class="d">now()</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--acero)">
+        <header>
+          <h4>perfiles</h4>
+          <p class="para">Ata un usuario de Supabase Auth a una organización y a un rol. La clave primaria es el <code>user_id</code>: una persona, un perfil.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">user_id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d">el id de auth.users</span></div>
+          <div class="col"><span class="n">org_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ organizaciones · cascade</span></div>
+          <div class="col"><span class="n">rol</span><span class="t">rol_usuario</span><span class="d">admin o encargado</span></div>
+          <div class="col"><span class="n">trabajador_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · set null. Sólo los encargados lo tienen.</span></div>
+          <div class="col"><span class="n">activo</span><span class="t">boolean</span><span class="d">Sin perfil activo no hay sesión posible.</span></div>
+          <div class="col"><span class="n">creado_at</span><span class="t">timestamptz</span><span class="d">now()</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--acero)">
+        <header>
+          <h4>ajustes</h4>
+          <p class="para">Una fila por organización. Además de las tarifas, guarda el candado de ciclos y la contraseña del corte de emergencia.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">org_id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d">→ organizaciones · cascade</span></div>
+          <div class="col"><span class="n">tarifa_temporal</span><span class="t">numeric</span><span class="d">Se copia a cada temporal al crearlo.</span></div>
+          <div class="col"><span class="n">tarifa_chofer</span><span class="t">numeric</span><span class="d"><strong>Obsoleta desde 0019.</strong> Era el suelo por hora de la regla anterior; no la lee nadie.</span></div>
+          <div class="col"><span class="n">umbral_chofer</span><span class="t">numeric</span><span class="d">7,00 · por debajo de esta tarifa, conducir da plus.</span></div>
+          <div class="col"><span class="n">plus_chofer</span><span class="t">numeric</span><span class="d">6,00 · lo que se suma al día de quien conduce y no llega al umbral.</span></div>
+          <div class="col"><span class="n">ultimo_ciclo_q_cerrado</span><span class="t">date</span><span class="d">El candado quincenal: inicio del último ciclo confirmado.</span></div>
+          <div class="col"><span class="n">ultimo_ciclo_m_cerrado</span><span class="t">date</span><span class="d">Lo mismo para el mensual.</span></div>
+          <div class="col"><span class="n">panico_hash</span><span class="t">text</span><span class="d">bcrypt de la contraseña del corte.</span></div>
+          <div class="col"><span class="n">actualizado_at</span><span class="t">timestamptz</span><span class="d">now()</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRABAJO ================= -->
+    <section id="trabajo">
+      <p class="rotulo">Grupo 2 de 4</p>
+      <h2>El trabajo <span class="marca m-verde">6 tablas</span></h2>
+      <p>
+        Un <code>parte</code> por día y furgoneta es la cabecera; de él cuelgan
+        las <code>jornadas</code> de la gente con nombre, los
+        <code>temporales</code> sin ficha y la producción de la furgoneta en
+        <code>plazas_vehiculo</code>. Se manda entero de una vez: no hay turno
+        abierto ni filas a medias.
+      </p>
+
+      <div class="ficha" style="--grupo: var(--verde)">
+        <header>
+          <h4>trabajadores</h4>
+          <p class="para">La ficha de una persona. La baja es lógica: nunca se borra una fila, porque sus pagos tienen que sobrevivirle.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">org_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ organizaciones · cascade</span></div>
+          <div class="col"><span class="n">nombre · apellido</span><span class="t">text</span><span class="d"></span></div>
+          <div class="col"><span class="n">telefono · cuenta</span><span class="t">text</span><span class="d">Opcionales.</span></div>
+          <div class="col"><span class="n">payment_period</span><span class="t">ciclo_pago</span><span class="d">Su ciclo. Mensual por defecto.</span></div>
+          <div class="col"><span class="n">payment_period_pendiente</span><span class="t">ciclo_pago</span><span class="d">El cambio que espera al próximo pago. Lo pone un disparador, lo aplica <code>liquidar_trabajador()</code>.</span></div>
+          <div class="col"><span class="n">tarifa_hora</span><span class="t">numeric</span><span class="d">La vigente. Las jornadas ya creadas guardan la suya.</span></div>
+          <div class="col"><span class="n">es_encargado</span><span class="t">boolean</span><span class="d">Apagarlo dispara <code>sincronizar_encargado()</code>: anula el PIN y el perfil.</span></div>
+          <div class="col"><span class="n">activo · baja_at</span><span class="t">boolean · timestamptz</span><span class="d">La baja lógica.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--verde)">
+        <header>
+          <h4>vehiculos</h4>
+          <p class="para">La furgoneta. Cobra por plazas transportadas, no por horas.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">org_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ organizaciones · cascade</span></div>
+          <div class="col"><span class="n">nombre · matricula</span><span class="t">text</span><span class="d">La matrícula es opcional y no es única.</span></div>
+          <div class="col"><span class="n">plazas_totales</span><span class="t">integer</span><span class="d">Tope del equipo <strong>en nómina</strong> que <code>enviar_parte()</code> acepta. Informativo: no se mide contra los temporales.</span></div>
+          <div class="col"><span class="n">tarifa_plaza</span><span class="t">numeric</span><span class="d">Se copia a cada día en <code>tarifa_aplicada</code>. Tiene que ser mayor que 0 (<code>vehiculos_tarifa_positiva</code>, NOT VALID: obliga a lo nuevo, no revisa lo heredado).</span></div>
+          <div class="col"><span class="n">propietario</span><span class="t">text</span><span class="d"></span></div>
+          <div class="col"><span class="n">activo · baja_at</span><span class="t">boolean · timestamptz</span><span class="d">Baja lógica, igual que las personas.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--verde)">
+        <header>
+          <h4>partes</h4>
+          <p class="para">La cabecera de un día. Un parte por furgoneta y día, más un único parte «de oficina» sin furgoneta donde caen las horas que apunta Central.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">org_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ organizaciones · cascade</span></div>
+          <div class="col"><span class="n">fecha</span><span class="t">date</span><span class="d">Medida en <code>hoy_local()</code>, no en UTC.</span></div>
+          <div class="col"><span class="n">vehiculo_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ vehiculos · <strong>restrict</strong>. Nulo en el parte de oficina.</span></div>
+          <div class="col"><span class="n">encargado_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · set null. Desde <code>0017</code>: quien lleva la insignia <strong>a bordo</strong>, elegido a mano. <strong>Puede no haberlo.</strong></span></div>
+          <div class="col"><span class="n">registrado_por<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · set null. <code>0017</code> · Quien envió el parte. <strong>Es la propiedad</strong>: decide quién puede acompletarlo.</span></div>
+          <div class="col"><span class="n">chofer_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · set null</span></div>
+          <div class="col"><span class="n">enviado_at</span><span class="t">timestamptz</span><span class="d">Lo que distingue un parte cerrado de uno que no existe.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--verde)">
+        <header>
+          <h4>jornadas</h4>
+          <p class="para">Un día de una persona. Es la unidad de la que sale el dinero, y desde <code>0019</code> la cuenta lleva cinco términos: <code>(horas + horas_central) × tarifa_hora + destajo + destajo_central + plus_chofer</code>.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">parte_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ partes · cascade. De aquí sale la fecha.</span></div>
+          <div class="col"><span class="n">trabajador_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · <strong>restrict</strong></span></div>
+          <div class="col"><span class="n">rol</span><span class="t">rol_en_parte</span><span class="d">pasajero o chofer</span></div>
+          <div class="col"><span class="n">horas · destajo</span><span class="t">numeric</span><span class="d">Horas entre 0 y 24. Los dos no pueden ser cero a la vez.</span></div>
+          <div class="col"><span class="n">tarifa_hora</span><span class="t">numeric</span><span class="d"><strong>Copiada, no referenciada.</strong> Subir la tarifa mañana no reescribe lo de ayer.</span></div>
+          <div class="col"><span class="n">horas_central · destajo_central</span><span class="t">numeric</span><span class="d"><code>0019</code> · Lo que la oficina añadió <strong>encima</strong> de lo fichado. Aparte y no sumado, para poder enseñarlo como «10+2».</span></div>
+          <div class="col"><span class="n">plus_chofer</span><span class="t">numeric</span><span class="d"><code>0019</code> · El plus por conducir, <strong>congelado</strong> igual que la tarifa. 0 si esa persona llegaba al umbral.</span></div>
+          <div class="col"><span class="n">oculta</span><span class="t">boolean</span><span class="d"><code>0019</code> · Cómo se «borra» una jornada ya pagada: se queda respaldando su pago y desaparece de las pantallas.</span></div>
+          <div class="col"><span class="n">origen</span><span class="t">origen_jornada</span><span class="d">campo o central</span></div>
+          <div class="col"><span class="n">pago_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ pagos · set null. <strong>Nulo = pendiente.</strong> El sello.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--verde)">
+        <header>
+          <h4>temporales</h4>
+          <p class="para">Gente sin ficha que echó un día. No entran en nómina: la base no les paga, se les paga en mano, y lo que Central enseña de cada uno —sus horas por su tarifa más su destajo— lo calcula la pantalla. <strong>Pero desde 0022 sí cuentan para la furgoneta</strong>: cada temporal ocupa una plaza en <code>plazas_vehiculo</code>, porque el asiento se paga vaya en él quien vaya. <strong>Desde 0019 ya no se borran cada noche</strong>: duran lo que todo lo demás, hasta la purga de los 60 días.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">parte_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ partes · cascade</span></div>
+          <div class="col"><span class="n">nombre</span><span class="t">text</span><span class="d">Texto libre: no hay ficha detrás.</span></div>
+          <div class="col"><span class="n">horas · destajo</span><span class="t">numeric</span><span class="d">Los dos no pueden ser cero a la vez.</span></div>
+          <div class="col"><span class="n">tarifa_hora</span><span class="t">numeric</span><span class="d">Copiada de <code>ajustes</code> al crearlo; después es suya y se puede corregir.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--verde)">
+        <header>
+          <h4>plazas_vehiculo</h4>
+          <p class="para">La producción de una furgoneta en un día. Una fila por furgoneta y fecha. Las plazas son <strong>todos los que iban dentro</strong>: jornadas del equipo más temporales (<code>0022</code>). El número se mantiene solo — lo recalculan <code>enviar_parte()</code>, <code>borrar_jornadas()</code> y un disparador sobre <code>temporales</code>.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">vehiculo_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ vehiculos · <strong>cascade</strong></span></div>
+          <div class="col"><span class="n">parte_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ partes · set null</span></div>
+          <div class="col"><span class="n">fecha</span><span class="t">date</span><span class="d">Única junto con el vehículo.</span></div>
+          <div class="col"><span class="n">plazas</span><span class="t">integer</span><span class="d">Entre 1 y 99. Cero no es un valor: se borra la fila.</span></div>
+          <div class="col"><span class="n">tarifa_aplicada</span><span class="t">numeric</span><span class="d">Copiada de <code>vehiculos.tarifa_plaza</code>.</span></div>
+          <div class="col"><span class="n">editada_manual</span><span class="t">boolean</span><span class="d">Si Central la corrigió, un parte reenviado ya no la pisa.</span></div>
+          <div class="col"><span class="n">pago_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ pagos · set null. El sello.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DINERO ================= -->
+    <section id="dinero">
+      <p class="rotulo">Grupo 3 de 4</p>
+      <h2>El dinero <span class="marca m-ocre">4 tablas</span></h2>
+      <p>
+        La regla que las gobierna todas: <strong>el pago es una resta, nunca una
+        suma</strong>. <code>neto = devengado − adelantos</code>. Y liquidar
+        <em>sella</em> en vez de borrar: pone <code>pago_id</code> en cada línea
+        y a partir de ahí deja de contar como pendiente, sin perder el histórico.
+      </p>
+
+      <div class="ficha" style="--grupo: var(--ocre)">
+        <header>
+          <h4>adelantos</h4>
+          <p class="para">Dinero entregado por adelantado, de una persona o de una furgoneta. Una sola tabla con un CHECK que obliga a apuntar a una cosa o a la otra.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">trabajador_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · cascade</span></div>
+          <div class="col"><span class="n">vehiculo_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ vehiculos · cascade. Uno de los dos, nunca ambos.</span></div>
+          <div class="col"><span class="n">monto</span><span class="t">numeric</span><span class="d">Mayor que cero, por CHECK.</span></div>
+          <div class="col"><span class="n">fecha</span><span class="t">date</span><span class="d">Decide en qué ciclo se descuenta. Elegible desde la pantalla.</span></div>
+          <div class="col"><span class="n">concepto</span><span class="t">text</span><span class="d">Para las furgonetas: reparación, combustible…</span></div>
+          <div class="col"><span class="n">pago_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ pagos · set null. El sello.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--ocre)">
+        <header>
+          <h4>pagos</h4>
+          <p class="para">El recibo. Es lo único que acredita lo que se pagó, así que ninguna purga lo toca y ninguna baja lo borra.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">trabajador_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · <strong>restrict</strong></span></div>
+          <div class="col"><span class="n">vehiculo_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ vehiculos · <strong>restrict</strong>. Uno de los dos.</span></div>
+          <div class="col"><span class="n">ciclo</span><span class="t">ciclo_pago</span><span class="d">El de la persona en el momento de pagar.</span></div>
+          <div class="col"><span class="n">periodo_inicio</span><span class="t">date</span><span class="d"><strong>La fecha real más antigua incluida</strong>, no la etiqueta del ciclo. Con arrastre, empieza antes.</span></div>
+          <div class="col"><span class="n">periodo_fin</span><span class="t">date</span><span class="d">El cierre del ciclo que se estaba pagando.</span></div>
+          <div class="col"><span class="n">total_devengado</span><span class="t">numeric</span><span class="d">Guardado, no reconstruido.</span></div>
+          <div class="col"><span class="n">total_adelantos</span><span class="t">numeric</span><span class="d">Lo que se descontó.</span></div>
+          <div class="col"><span class="n">neto</span><span class="t">numeric</span><span class="d">Lo que se entregó. Nunca negativo: el sobrante vuelve como adelanto del ciclo siguiente.</span></div>
+          <div class="col"><span class="n">lista_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ listas_pago · set null. Nulo si fue un pago suelto.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--ocre)">
+        <header>
+          <h4>listas_pago</h4>
+          <p class="para">Un reparto de efectivo en mano a través de un tercero. Sólo existe en el ciclo quincenal.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">tipo</span><span class="t">tipo_lista</span><span class="d">empleado o furgoneta</span></div>
+          <div class="col"><span class="n">ciclo</span><span class="t">ciclo_pago</span><span class="d"><code>generar_lista()</code> rechaza lo que no sea quincenal.</span></div>
+          <div class="col"><span class="n">periodo_inicio · periodo_fin</span><span class="t">date</span><span class="d">El ciclo vigente al generarla.</span></div>
+          <div class="col"><span class="n">encargado</span><span class="t">text</span><span class="d">Quien reparte el efectivo. Texto libre, sin clave foránea.</span></div>
+          <div class="col"><span class="n">total</span><span class="t">numeric</span><span class="d">Suma de los netos que salieron.</span></div>
+          <div class="col"><span class="n">estado</span><span class="t">estado_lista</span><span class="d">Nace <code>pagada</code>: no hay paso intermedio.</span></div>
+          <div class="col"><span class="n">oculta</span><span class="t">boolean</span><span class="d">Una lista de un ciclo ya confirmado no se cancela; sólo se quita de la vista.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--ocre)">
+        <header>
+          <h4>listas_pago_items</h4>
+          <p class="para">Una línea de la lista: a quién, cuánto, y con qué pago se corresponde. El nombre se copia para que el papel siga leyéndose aunque la ficha cambie.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">lista_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ listas_pago · cascade</span></div>
+          <div class="col"><span class="n">trabajador_id · vehiculo_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ <strong>restrict</strong> en ambos</span></div>
+          <div class="col"><span class="n">nombre</span><span class="t">text</span><span class="d">Copiado en el momento.</span></div>
+          <div class="col"><span class="n">monto</span><span class="t">numeric</span><span class="d">El neto que calculó el servidor, no el del navegador.</span></div>
+          <div class="col"><span class="n">pago_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ pagos · set null</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SEGURIDAD ================= -->
+    <section id="seguridad">
+      <p class="rotulo">Grupo 4 de 4</p>
+      <h2>Seguridad y rastro <span class="marca m-ladrillo">3 tablas</span></h2>
+
+      <div class="ficha" style="--grupo: var(--ladrillo)">
+        <header>
+          <h4>pines_encargado</h4>
+          <p class="para">La llave de Campo. La cuenta del encargado no tiene contraseña: el PIN es su única forma de entrar.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">uuid</span><span class="d"></span></div>
+          <div class="col"><span class="n">trabajador_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ trabajadores · cascade. Un solo PIN activo por persona.</span></div>
+          <div class="col"><span class="n">pin_hash</span><span class="t">text</span><span class="d">bcrypt. Es lo que compara <code>verificar_pin()</code>, y no se deshace.</span></div>
+          <div class="col"><span class="n">pin_claro</span><span class="t">text</span><span class="d"><code>0020</code> · El PIN entero, para que Central lo lea y lo dicte. Sale sólo por <code>pines_activos()</code>, con <code>es_admin()</code> dentro. Son cuatro cifras para fichar horas, no una contraseña.</span></div>
+          <div class="col"><span class="n">pin_ultimos</span><span class="t">text</span><span class="d">Los dos últimos dígitos. Es lo único que queda de los PINes anteriores a 0020, hasta que se rotan.</span></div>
+          <div class="col"><span class="n">activo</span><span class="t">boolean</span><span class="d">Índice único parcial: sólo uno activo a la vez.</span></div>
+          <div class="col"><span class="n">expira_at</span><span class="t">timestamptz</span><span class="d"><code>0021</code> · <code>infinity</code>: <strong>no caduca</strong>. Nacía a 30 días y el PIN se apagaba solo sin que nadie lo retirara.</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--ladrillo)">
+        <header>
+          <h4>intentos_pin</h4>
+          <p class="para">El freno a la fuerza bruta. Cuenta los fallos de los últimos 15 minutos por huella y corta a partir de cinco; un acierto los limpia.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">bigserial</span><span class="d"></span></div>
+          <div class="col"><span class="n">huella</span><span class="t">text</span><span class="d">La IP, que pasa la Edge Function. Sin <code>org_id</code>: esto ocurre antes de saber quién eres.</span></div>
+          <div class="col"><span class="n">exito</span><span class="t">boolean</span><span class="d"></span></div>
+          <div class="col"><span class="n">creado_at</span><span class="t">timestamptz</span><span class="d">now()</span></div>
+        </div>
+      </div>
+
+      <div class="ficha" style="--grupo: var(--ladrillo)">
+        <header>
+          <h4>auditoria</h4>
+          <p class="para">Quién hizo qué. Escriben aquí los pagos, las bajas, los partes, la confirmación de ciclos, las purgas y el corte de emergencia.</p>
+        </header>
+        <div class="cols">
+          <div class="col"><span class="n">id<span class="pk">pk</span></span><span class="t">bigserial</span><span class="d"></span></div>
+          <div class="col"><span class="n">org_id<span class="fk">fk</span></span><span class="t">uuid</span><span class="d">→ organizaciones · cascade. Nulo en las tareas del sistema.</span></div>
+          <div class="col"><span class="n">user_id</span><span class="t">uuid</span><span class="d">Sin clave foránea a propósito: el rastro sobrevive al usuario.</span></div>
+          <div class="col"><span class="n">accion</span><span class="t">text</span><span class="d"><code>pago.trabajador</code>, <code>ciclo.confirmado</code>, <code>panico.activado</code>…</span></div>
+          <div class="col"><span class="n">entidad · entidad_id</span><span class="t">text · uuid</span><span class="d">A qué se refiere.</span></div>
+          <div class="col"><span class="n">detalle</span><span class="t">jsonb</span><span class="d">Importes, rangos, lo que haga falta.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTAS ================= -->
+    <section id="vistas">
+      <p class="rotulo">Sólo lectura</p>
+      <h2>Las tres vistas</h2>
+      <p>
+        Las tres van con <code>security_invoker = on</code>, que es lo que hace
+        que consulten con los permisos de quien pregunta y no con los de su
+        dueño. Sin eso, un encargado veía por la vista lo que la tabla le negaba,
+        incluidas filas de otra organización.
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Vista</th><th>Qué añade</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">v_jornadas_detalle</td><td>Une <code>jornadas</code> con <code>partes</code> para tener la <strong>fecha</strong> —que la jornada no guarda— y calcula el <code>total</code>, que desde <code>0019</code> lleva cinco términos: <code>(horas + horas_central) × tarifa_hora + destajo + destajo_central + plus_chofer</code>. Es la vista de la que sale casi todo el dinero, y lleva un <code>where not oculta</code>, así que una jornada pagada y retirada desaparece de todas las pantallas de golpe.</td></tr>
+            <tr><td class="mono">v_saldo_trabajador</td><td>Devengado, adelantos, neto y días pendientes de cada persona activa. Todo lo pendiente, sin filtrar por ciclo.</td></tr>
+            <tr><td class="mono">v_saldo_vehiculo</td><td>Lo mismo para las furgonetas: <code>plazas × tarifa_aplicada</code> menos adelantos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= FUNCIONES ================= -->
+    <section id="funciones">
+      <p class="rotulo">La puerta del dinero</p>
+      <h2>Las funciones</h2>
+      <p>
+        Treinta y nueve. Casi todas son <code>SECURITY DEFINER</code>: corren con
+        los permisos de su dueño y se saltan RLS <em>a propósito</em>, porque
+        tocan varias tablas a la vez. A cambio comprueban ellas mismas con
+        <code>es_admin()</code> y <code>mi_org()</code>. Es la puerta por la que
+        entra todo lo que mueve dinero.
+      </p>
+
+      <h3>Quién eres</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Función</th><th>Devuelve</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">mi_org()</td><td class="mono">uuid</td><td>Tu organización. Aparece en casi todas las políticas.</td></tr>
+            <tr><td class="mono">mi_rol()</td><td class="mono">rol_usuario</td><td>admin o encargado.</td></tr>
+            <tr><td class="mono">mi_trabajador()</td><td class="mono">uuid</td><td>Tu ficha, si eres encargado.</td></tr>
+            <tr><td class="mono">es_admin()</td><td class="mono">boolean</td><td>El portero de todas las funciones de dinero.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>El tiempo y los ciclos</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Función</th><th>Devuelve</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">hoy_local()</td><td class="mono">date</td><td>Hoy en <code>Europe/Madrid</code>. <code>current_date</code> va en UTC y en España devuelve ayer entre medianoche y las dos.</td></tr>
+            <tr><td class="mono">ancla_quincena()</td><td class="mono">date</td><td>Dónde arranca la cadena quincenal de esta organización: el puntero del candado más catorce. No hay columna que la guarde — el puntero sólo avanza de bloque en bloque, así que la rejilla que define es estable.</td></tr>
+            <tr><td class="mono">base_quincena(f)</td><td class="mono">date</td><td>La quincena natural (día 1 o día 15) en que cae <code>f</code>. Sólo se usa al crear una organización, para que su primer bloque sea «la base» y no el día suelto en que se dio de alta.</td></tr>
+            <tr><td class="mono">periodo_inicio(f, ciclo)</td><td class="mono">date</td><td>Inicio del bloque en que se cobra el día <code>f</code>. Quincenal: catorce días siempre, encadenados desde el ancla. Mensual (<code>0018</code>): el día 1 del mes, siempre — ya no hay día que arrastre al mes siguiente.</td></tr>
+            <tr><td class="mono">periodo_fin(f, ciclo)</td><td class="mono">date</td><td>El cierre de ese bloque. Quincenal: inicio + 13. Mensual (<code>0018</code>): el <strong>último</strong> día del mes. Es también el cierre de pago: el día de pago cae fuera por construcción, así que el mensual se paga el 1 del mes siguiente.</td></tr>
+            <tr><td class="mono">siguiente_periodo(inicio, ciclo)</td><td class="mono">date</td><td>Encadena los bloques: +14 días el quincenal, +1 mes el mensual.</td></tr>
+            <tr><td class="mono">periodo_anterior(inicio, ciclo)</td><td class="mono">date</td><td>Sólo para sembrar el candado al crear una organización.</td></tr>
+            <tr><td class="mono">ciclo_vigente(ciclo)</td><td class="mono">date</td><td>El único ciclo que se puede pagar ahora: el siguiente al último confirmado.</td></tr>
+            <tr><td class="mono">periodos_activos()</td><td class="mono">tabla</td><td>Lo que consulta la pantalla: ciclo, inicio, fin y si ya cerró.</td></tr>
+            <tr><td class="mono">confirmar_ciclo(ciclo)</td><td class="mono">date</td><td>Avanza el candado. Se niega si queda alguien de ese tipo sin liquidar, furgonetas incluidas.</td></tr>
+            <tr><td class="mono">adelanto_en_ciclo_abierto()</td><td class="mono">trigger</td><td>Disparador de <code>adelantos</code>: rechaza una fecha anterior al ciclo vigente. Va aquí y no en una función porque el adelanto entra por un INSERT directo desde el navegador, no por ninguna RPC.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Registrar y pagar</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Función</th><th>Devuelve</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">enviar_parte(fecha, vehiculo, chofer, jornadas, temporales)</td><td class="mono">uuid</td><td>El parte entero en una transacción. Valida chofer y fecha; copia tarifas; escribe la producción de la furgoneta contando <strong>equipo + temporales</strong> (<code>0022</code>). El tope de <code>plazas_totales</code> solo se mide contra el equipo en nómina: es un dato informativo, y un eventual de más no va a tumbar un parte.</td></tr>
+            <tr><td class="mono">registrar_horas_central(trabajador, fecha, horas, destajo)</td><td class="mono">uuid</td><td>Horas apuntadas desde la oficina. Si ese día ya hay jornada, <strong>suma</strong> en <code>horas_central</code> / <code>destajo_central</code> sin pisar lo fichado; si no, la crea en el parte sin furgoneta. Rechaza más de 30 días atrás.</td></tr>
+            <tr><td class="mono">completar_jornada(fecha, vehiculo, trabajador, horas, destajo)</td><td class="mono">void</td><td><code>0016</code> · Rellena desde campo un campo que siga en 0. Solo el encargado que registró ese parte, y solo si no está liquidada. Es el destajo que se sabe días después.</td></tr>
+            <tr><td class="mono">estado_jornada(trabajador, fecha)</td><td class="mono">tabla</td><td><code>0019</code> · Qué tiene esa persona ese día: si hay jornada, cuánto lleva, qué añadió Central y si está pagada. Central la consulta antes de dejar rellenar nada.</td></tr>
+            <tr><td class="mono">borrar_jornadas(ids)</td><td class="mono">tabla</td><td><code>0019</code> · Sin pagar borra; pagada <strong>oculta</strong>. En los dos casos recuenta las plazas de ese día, <strong>temporales incluidos</strong> (<code>0022</code>): quitar a un empleado ya no se lleva por delante el asiento de los eventuales. Si no queda nadie, el día no vale cero euros — es que la furgoneta no salió, y la fila se borra. Y si dentro no queda absolutamente nada, se borra el propio parte, que si no dejaba la furgoneta marcada como «ya enviada» y su encargado no podía reenviarla (<code>0020</code>). Solo admin.</td></tr>
+            <tr><td class="mono">editar_plazas_dia(id, plazas)</td><td class="mono">void</td><td>Corrige un día de furgoneta y lo marca como editado a mano. Con cero, borra la fila.</td></tr>
+            <tr><td class="mono">liquidar_trabajador(trabajador, lista, estricto, forzar)</td><td class="mono">uuid</td><td>El pago. Liquida dentro del rango del ciclo vigente, con el inicio ensanchado hasta lo que de verdad se arrastra.</td></tr>
+            <tr><td class="mono">liquidar_vehiculo(vehiculo, lista, estricto, forzar)</td><td class="mono">uuid</td><td>Lo mismo para una furgoneta. Siempre quincenal.</td></tr>
+            <tr><td class="mono">generar_lista(tipo, ciclo, encargado, ids[])</td><td class="mono">uuid</td><td>Un pago en bloque, todo o nada. Quien no tenga nada pendiente se cae de la lista.</td></tr>
+            <tr><td class="mono">cancelar_lista(lista)</td><td class="mono">void</td><td>Deshace el bloque. Se niega si el ciclo ya está confirmado.</td></tr>
+            <tr><td class="mono">ocultar_lista(lista)</td><td class="mono">void</td><td>La quita de la vista sin tocar el dinero. Para ciclos ya cerrados.</td></tr>
+            <tr><td class="mono">anular_pago(pago)</td><td class="mono">void</td><td>Devuelve las líneas a pendiente y borra el recibo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Altas, bajas y mantenimiento</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Función</th><th>Devuelve</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">crear_organizacion(nombre, correo, tarifas…)</td><td class="mono">uuid</td><td>Organización, ajustes con el candado sembrado, y perfil de admin.</td></tr>
+            <tr><td class="mono">anadir_admin(correo)</td><td class="mono">void</td><td>Otro administrador en la misma organización.</td></tr>
+            <tr><td class="mono">dar_baja_trabajador(id)</td><td class="mono">void</td><td><strong>Liquida todo lo pendiente</strong> y luego desactiva. Sin eso, la deuda desaparecía de las pantallas sin pagarse.</td></tr>
+            <tr><td class="mono">dar_baja_vehiculo(id, forzar)</td><td class="mono">void</td><td>Igual, y se niega si quedan jornadas de empleados sin liquidar en sus partes.</td></tr>
+            <tr><td class="mono">set_tarifas(chofer, temporal, umbral, plus)</td><td class="mono">void</td><td>Upsert sobre <code>ajustes</code>; falla en voz alta si no eres admin. <code>0021</code> · Admite también el umbral y el plus del chofer, que 0019 sembró y ninguna pantalla podía tocar. Ignora los parámetros que no se le pasan.</td></tr>
+            <tr><td class="mono">purgar_liquidados(dias)</td><td class="mono">integer</td><td>Borra el detalle de más de 60 días ya resumido en su pago. <strong>Nunca toca <code>pagos</code>.</strong></td></tr>
+            <tr><td class="mono">borrar_temporales_pasados()</td><td class="mono">integer</td><td>Se lleva los temporales de días anteriores. <strong>Ya no se programa</strong>: 0019 la desenganchó del cron nocturno para que los eventuales duren lo mismo que todo lo demás. Se queda por si hace falta llamarla a mano.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Acceso</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Función</th><th>Devuelve</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">generar_pin(trabajador)</td><td class="mono">text</td><td>Crea la cuenta y el perfil la primera vez, y devuelve el PIN en claro. Desde <code>0020</code> queda además guardado para que Central pueda volver a consultarlo, y desde <code>0021</code> <strong>no caduca</strong>: dura hasta que se genera otro o se da de baja al encargado.</td></tr>
+            <tr><td class="mono">revocar_pin(trabajador)</td><td class="mono">void</td><td>Apaga el PIN pero deja el rol: sirve para dar otro, no para degradar.</td></tr>
+            <tr><td class="mono">pines_activos()</td><td class="mono">tabla</td><td>Quién tiene PIN y <strong>cuál es</strong>: desde <code>0020</code> devuelve el PIN entero, para que Central pueda dictárselo a su encargado sin tener que generar otro. Lleva <code>es_admin()</code> dentro, así que el PIN en claro no sale por ninguna otra puerta. Los de antes de 0020 solo conservan los dos últimos dígitos y se ven así hasta que se rotan.</td></tr>
+            <tr><td class="mono">verificar_pin(pin, huella)</td><td class="mono">tabla</td><td>Sólo <code>service_role</code>. La llama la Edge Function; desde el navegador está cerrada.</td></tr>
+            <tr><td class="mono">activar_panico(password)</td><td class="mono">void</td><td>Retira los permisos de <code>anon</code>, <code>authenticated</code> y <code>PUBLIC</code>. No se deshace desde la aplicación.</td></tr>
+            <tr><td class="mono">cambiar_password_panico(actual, nueva)</td><td class="mono">void</td><td>Mínimo ocho caracteres, y hay que saber la actual.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Los quince disparadores</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Disparador</th><th>Dónde</th><th>Qué hace</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">fijar_org</td><td class="mono">8 tablas</td><td>Pone el <code>org_id</code> desde la sesión. El cliente nunca lo manda, y enviarlo sería inútil.</td></tr>
+            <tr><td class="mono">proteger_liquidado</td><td class="mono">jornadas · adelantos · plazas_vehiculo</td><td>Impide modificar o borrar lo que ya lleva <code>pago_id</code>. Deja pasar el UPDATE que sólo mueve ese campo, que es lo que hacen liquidar y anular.</td></tr>
+            <tr><td class="mono">sincronizar_encargado</td><td class="mono">trabajadores</td><td>Al quitar <code>es_encargado</code>: anula el PIN y desactiva el perfil.</td></tr>
+            <tr><td class="mono">diferir_cambio_periodicidad</td><td class="mono">trabajadores</td><td>Desvía un cambio de ciclo a <code>payment_period_pendiente</code>. Como disparador y no como comprobación de pantalla, así da igual por dónde entre el UPDATE.</td></tr>
+            <tr><td class="mono">adelanto_ciclo_abierto</td><td class="mono">adelantos</td><td><code>0015</code> · Rechaza un adelanto con fecha anterior al ciclo vigente. Un ciclo cerrado ya no admite movimientos nuevos por detrás.</td></tr>
+            <tr><td class="mono">recontar_plazas</td><td class="mono">temporales</td><td><code>0022</code> · Al agregar o quitar un eventual, recalcula las plazas de esa furgoneta ese día. Vive en la tabla y no en una función porque Central borra temporales con un DELETE directo desde el navegador: sin esto, quitar a uno dejaba a la furgoneta cobrando una plaza fantasma. No toca lo liquidado ni lo que Central ajustó a mano.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= RLS ================= -->
+    <section id="rls">
+      <p class="rotulo">Row Level Security</p>
+      <h2>Quién ve qué</h2>
+      <p>
+        Veintitrés políticas, todas sobre el rol <code>authenticated</code>.
+        <strong><code>anon</code> no tiene permiso sobre ninguna tabla</strong> —
+        sólo puede ejecutar funciones. Esa asimetría es fácil de olvidar y ya
+        rompió una pantalla: una sonda que leía una tabla sin sesión devolvía
+        siempre «sin permiso».
+      </p>
+      <p>El patrón se repite en tres formas:</p>
+      <ul class="lista">
+        <li><strong>Lectura para todos los de la organización</strong> —
+          <code>trabajadores</code>, <code>vehiculos</code>, <code>partes</code>,
+          <code>jornadas</code>, <code>temporales</code>, <code>ajustes</code>.
+          El encargado necesita ver el padrón y qué furgonetas han cerrado el día.</li>
+        <li><strong>Escritura sólo para el admin</strong> — todo lo que huela a
+          dinero: <code>adelantos</code>, <code>pagos</code>,
+          <code>listas_pago</code>, <code>plazas_vehiculo</code>. El encargado no
+          ve importes porque esas tablas ni se le piden, y porque RLS tampoco se
+          las daría.</li>
+        <li><strong>Escritura del encargado sobre lo suyo</strong> —
+          <code>jornadas</code> y <code>temporales</code> de los partes que él
+          mismo abrió, comprobando <code>partes.encargado_id = mi_trabajador()</code>.</li>
+      </ul>
+      <p>
+        Dos excepciones que conviene tener presentes:
+        <code>perfil_propio</code> deja ver <em>sólo tu propia fila</em> de
+        <code>perfiles</code>, que es lo que permite consultar tu rol al entrar
+        sin poder mirar el de nadie más; y <code>auditoria</code> es de lectura
+        para el admin, sin política de escritura — ahí sólo escriben las
+        funciones.
+      </p>
+
+      <div class="aviso">
+        <h4>Las funciones no pasan por aquí</h4>
+        <p>
+          Una función <code>SECURITY DEFINER</code> corre como su dueño, así que
+          RLS no la frena. Eso es deliberado —necesita tocar varias tablas a la
+          vez— pero significa que <strong>cada función de dinero tiene que
+          comprobar por su cuenta</strong> con <code>es_admin()</code> y filtrar
+          por <code>mi_org()</code>. Si una se olvida, RLS no está detrás para
+          recogerla.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= REGLAS ================= -->
+    <section id="reglas">
+      <p class="rotulo">Lo que la pantalla no puede saltarse</p>
+      <h2>Reglas que sólo viven aquí</h2>
+      <p>
+        Estas no están en el navegador. Aunque alguien llame a la API
+        directamente con la clave pública, Postgres las hace cumplir.
+      </p>
+
+      <h3>Restricciones de valor</h3>
+      <div class="sql">jornadas        horas &gt;= 0 and horas &lt;= 24
+                destajo &gt;= 0
+                <i>horas &gt; 0 or destajo &gt; 0</i>        ← una jornada tiene que valer algo
+temporales      <i>horas &gt; 0 or destajo &gt; 0</i>
+plazas_vehiculo <i>plazas &gt; 0 and plazas &lt; 100</i>     ← cero no es un valor: se borra la fila
+                tarifa_aplicada &gt;= 0
+adelantos       monto &gt; 0
+                <b>trabajador_id xor vehiculo_id</b>      ← uno de los dos, nunca ambos
+pagos           <b>trabajador_id xor vehiculo_id</b></div>
+
+      <h3>Unicidad</h3>
+      <div class="sql">partes            (org_id, fecha, vehiculo_id)   donde vehiculo_id no es nulo
+                  (org_id, fecha)                donde vehiculo_id ES nulo
+                                                 ← un parte «de oficina» por día
+jornadas          (parte_id, trabajador_id)      ← nadie dos veces en el mismo parte
+plazas_vehiculo   (vehiculo_id, fecha)           ← un día de producción por furgoneta
+pines_encargado   (trabajador_id) donde activo   ← un solo PIN vivo por persona</div>
+
+      <h3>Borrados: qué arrastra a qué</h3>
+      <p>
+        La diferencia entre <code>cascade</code> y <code>restrict</code> es la
+        que decide si un borrado se lleva por delante un recibo. Los recibos
+        están protegidos con <code>restrict</code> a propósito.
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Al borrar</th><th>Arrastra (cascade)</th><th>Se niega (restrict)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono">organizaciones</td>
+              <td>Absolutamente todo lo suyo.</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td class="mono">trabajadores</td>
+              <td class="mono">adelantos · pines_encargado</td>
+              <td class="mono">jornadas · pagos · listas_pago_items</td>
+            </tr>
+            <tr>
+              <td class="mono">vehiculos</td>
+              <td class="mono">adelantos · plazas_vehiculo</td>
+              <td class="mono">partes · pagos · listas_pago_items</td>
+            </tr>
+            <tr>
+              <td class="mono">partes</td>
+              <td class="mono">jornadas · temporales</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Por eso <strong>la baja es lógica y no física</strong>: borrar a un
+        trabajador fallaría en cuanto tuviera un pago, y relajar esas tres
+        <code>restrict</code> significaría perder los recibos —lo único que
+        acredita lo que se le pagó— y dejar las listas sin cuadrar.
+      </p>
+
+      <h3>Tareas nocturnas</h3>
+      <p>
+        Una sola, con <code>pg_cron</code>: <code>purgar_liquidados(60)</code>.
+        Eran dos hasta 0019, que desenganchó <code>borrar_temporales_pasados()</code>
+        para que los eventuales duren lo mismo que todo lo demás en vez de
+        desaparecer al día siguiente. Si la extensión no está activa al
+        aplicar la migración, las funciones quedan escritas pero
+        <strong>sin programar</strong>, y no falla nada — lo dice
+        <code>comprobar-migraciones.sql</code>.
+      </p>
+    </section>
+
+  </main>
+</div>

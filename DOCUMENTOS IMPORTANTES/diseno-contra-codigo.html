@@ -1,0 +1,995 @@
+<title>Diseño contra código</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+  :root {
+    --fondo:      #EEF1F4;
+    --papel:      #FFFFFF;
+    --papel-alt:  #F5F7F9;
+    --tinta:      #101820;
+    --tinta-2:    #3C4854;
+    --tinta-3:    #66707C;
+    --linea:      #D7DEE5;
+    --linea-2:    #E6EBF0;
+    --acero:      #24597F;
+    --acero-suave:#E4EDF5;
+    --ladrillo:   #A23B3B;
+    --ladrillo-bg:#F7E9E8;
+    --ocre:       #8A6234;
+    --ocre-bg:    #F7EFE4;
+    --verde:      #2E6B52;
+    --verde-bg:   #E4F0EA;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo:#0B1117; --papel:#121B23; --papel-alt:#16202A;
+      --tinta:#DEE6ED; --tinta-2:#AEBCC8; --tinta-3:#8494A2;
+      --linea:#24313D; --linea-2:#1C2731;
+      --acero:#79ADD8; --acero-suave:#16283A;
+      --ladrillo:#E08585; --ladrillo-bg:#2E1B1C;
+      --ocre:#D6AA6E; --ocre-bg:#2B2317;
+      --verde:#78C2A0; --verde-bg:#14261F;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo:#0B1117; --papel:#121B23; --papel-alt:#16202A;
+    --tinta:#DEE6ED; --tinta-2:#AEBCC8; --tinta-3:#8494A2;
+    --linea:#24313D; --linea-2:#1C2731;
+    --acero:#79ADD8; --acero-suave:#16283A;
+    --ladrillo:#E08585; --ladrillo-bg:#2E1B1C;
+    --ocre:#D6AA6E; --ocre-bg:#2B2317;
+    --verde:#78C2A0; --verde-bg:#14261F;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    background: var(--fondo); color: var(--tinta);
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 17px; line-height: 1.6; margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hoja { max-width: 940px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 44px) 96px; }
+
+  .cabecera { border-bottom: 2px solid var(--tinta); padding: clamp(40px,7vw,72px) 0 22px; margin-bottom: 40px; }
+  .sello {
+    font-family: "IBM Plex Mono", monospace; font-size: 11px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--acero);
+    display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 20px;
+  }
+  h1 {
+    font-family: "Archivo", Arial, sans-serif; font-weight: 700;
+    font-size: clamp(2.2rem, 6vw, 3.7rem); line-height: 1.03;
+    letter-spacing: -.028em; text-wrap: balance; margin: 0 0 18px;
+  }
+  .entradilla { font-size: clamp(1rem,2.1vw,1.16rem); color: var(--tinta-2); max-width: 60ch; margin: 0; }
+
+  .marcador {
+    margin-top: 30px; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 1px; background: var(--linea); border: 1px solid var(--linea);
+  }
+  .marcador div { background: var(--papel); padding: 14px; }
+  .marcador .cifra {
+    font-family: "Archivo", sans-serif; font-weight: 700; font-size: 1.85rem;
+    line-height: 1; font-variant-numeric: tabular-nums; display: block; margin-bottom: 6px;
+  }
+  .marcador .et {
+    font-family: "IBM Plex Mono", monospace; font-size: 9.5px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-3);
+  }
+  .c-verde { color: var(--verde); } .c-acero { color: var(--acero); }
+  .c-ocre { color: var(--ocre); } .c-ladrillo { color: var(--ladrillo); }
+
+  section { margin-bottom: 62px; scroll-margin-top: 20px; }
+  .rotulo {
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--acero); margin: 0 0 10px;
+  }
+  h2 {
+    font-family: "Archivo", sans-serif; font-weight: 700;
+    font-size: clamp(1.45rem,3.3vw,1.95rem); line-height: 1.12;
+    letter-spacing: -.02em; text-wrap: balance;
+    margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--tinta);
+  }
+  h3 {
+    font-family: "Archivo", sans-serif; font-weight: 600; font-size: 1.1rem;
+    letter-spacing: -.01em; text-wrap: balance; margin: 32px 0 12px;
+  }
+  p { max-width: 68ch; margin: 0 0 16px; }
+  strong { font-weight: 600; }
+  code { font-family: "IBM Plex Mono", monospace; font-size: .85em; }
+  p code, li code, td code {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    padding: .08em .34em; border-radius: 2px; white-space: nowrap;
+  }
+
+  /* --- el device central: lo escrito frente a lo construido --- */
+  .cotejo {
+    display: grid; gap: 1px; background: var(--linea);
+    border: 1px solid var(--linea); margin: 0 0 20px;
+  }
+  @media (min-width: 720px) { .cotejo { grid-template-columns: 1fr 1fr; } }
+  .lado { background: var(--papel); padding: 16px 18px 18px; }
+  .lado .de {
+    font-family: "IBM Plex Mono", monospace; font-size: 9.5px;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--tinta-3); display: block; margin-bottom: 9px;
+  }
+  .lado.escrito { background: var(--papel-alt); }
+  .lado p { font-size: .92rem; margin: 0 0 9px; max-width: none; color: var(--tinta-2); }
+  .lado p:last-child { margin-bottom: 0; }
+  .lado strong { color: var(--tinta); }
+
+  .veredicto {
+    font-family: "IBM Plex Mono", monospace; font-size: 10px;
+    letter-spacing: .1em; text-transform: uppercase;
+    padding: 3px 8px; display: inline-block; border: 1px solid currentColor; white-space: nowrap;
+  }
+  .v-cumple  { color: var(--verde);    background: var(--verde-bg); }
+  .v-mejor   { color: var(--acero);    background: var(--acero-suave); }
+  .v-falta   { color: var(--ocre);     background: var(--ocre-bg); }
+  .v-nunca   { color: var(--ladrillo); background: var(--ladrillo-bg); }
+
+  .caso { border-top: 1px solid var(--linea); padding: 22px 0 6px; }
+  .caso:last-of-type { border-bottom: 1px solid var(--linea); margin-bottom: 22px; }
+  .caso > h4 {
+    font-family: "Archivo", sans-serif; font-size: 1.04rem; font-weight: 600;
+    margin: 0 0 12px; letter-spacing: -.01em;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline;
+  }
+  .caso > p { font-size: .93rem; color: var(--tinta-2); }
+
+  .tabla-envoltura { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--linea); }
+  table { border-collapse: collapse; width: 100%; min-width: 580px; background: var(--papel); }
+  th {
+    font-family: "IBM Plex Mono", monospace; font-size: 10px;
+    letter-spacing: .13em; text-transform: uppercase; color: var(--tinta-3);
+    text-align: left; font-weight: 500; padding: 11px 14px;
+    border-bottom: 1px solid var(--tinta); white-space: nowrap;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--linea-2); font-size: .92rem; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  ul.lista { max-width: 68ch; padding-left: 0; list-style: none; margin: 0 0 18px; }
+  ul.lista li { position: relative; padding-left: 20px; margin-bottom: 10px; }
+  ul.lista li::before {
+    content: ""; position: absolute; left: 3px; top: .62em;
+    width: 7px; height: 1px; background: var(--acero);
+  }
+
+  .cita {
+    border-left: 2px solid var(--acero); padding: 2px 0 2px 18px; margin: 0 0 18px;
+    color: var(--tinta-2); font-size: .95rem; max-width: 64ch; font-style: italic;
+  }
+  .prueba {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; line-height: 1.65;
+    color: var(--tinta-2); padding: 12px 14px; margin: 0 0 18px;
+    overflow-x: auto; white-space: pre;
+  }
+  .prueba b { color: var(--ladrillo); font-weight: 600; }
+  .prueba i { color: var(--verde); font-style: normal; font-weight: 600; }
+
+  .aviso {
+    background: var(--papel); border: 1px solid var(--linea);
+    border-top: 3px solid var(--ocre); padding: 20px 20px 6px; margin: 0 0 20px;
+  }
+  .aviso.resuelto { border-top-color: var(--verde); }
+  .aviso h4 { font-family: "Archivo", sans-serif; font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; }
+  .aviso p { font-size: .93rem; }
+
+  :focus-visible { outline: 2px solid var(--acero); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="hoja">
+
+  <header class="cabecera">
+    <div class="sello">
+      <span>Explicacion del diseño.md · como funciona.md · control de pagos.md</span>
+      <span>contra el código de hoy</span>
+      <span>25 ago 2026</span>
+    </div>
+    <h1>Diseño contra código</h1>
+    <p class="entradilla">
+      Tres documentos de diseño contra lo construido. El primero es de una
+      versión anterior del programa, de ahí que describa otro modelo de acceso y
+      otro de jornada. Los otros dos describen cómo funcionan los ciclos de pago.
+      <strong>Ya no queda nada por construir de los tres</strong>: lo que sigue
+      en la columna de la derecha son las cinco reglas que se decidió no
+      construir, con el motivo de cada una. Aquí va regla por regla.
+    </p>
+    <div class="marcador">
+      <div><span class="cifra c-verde">52</span><span class="et">Se cumple</span></div>
+      <div><span class="cifra c-acero">16</span><span class="et">Mejor así</span></div>
+      <div><span class="cifra c-ocre">0</span><span class="et">Falta</span></div>
+      <div><span class="cifra c-ladrillo">5</span><span class="et">No construir</span></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ LOS CICLOS, YA CONSTRUIDOS ============ -->
+    <section id="ciclos">
+      <p class="rotulo">Lo que ha cambiado desde el recuento anterior</p>
+      <h2>El modelo de ciclos ya está construido</h2>
+      <p>
+        En el recuento anterior el hueco número uno era que <code>liquidar_*</code>
+        no filtraba por período. Los dos documentos nuevos no describían sólo ese
+        filtro: describían un sistema entero de ciclos encima. Está construido, en
+        las migraciones <code>0011_cierre_dia.sql</code> y
+        <code>0012_ciclos.sql</code>. Esto es lo que quedó decidido.
+      </p>
+
+      <div class="caso">
+        <h4>Bloques rodantes de catorce días <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          <code>como funciona.md</code> pedía bloques <em>rodantes</em>, encadenados
+          «sin reiniciarse cada mes». La primera versión (<code>0012</code>) los
+          ancló al día 1 y mandó los días 29, 30 y 31 al bloque 1-14 siguiente.
+          Eso estaba mal y se corrigió en <code>0015</code>: ese bloque acababa
+          pagando <strong>diecisiete días</strong> con la etiqueta «del 1 al 14».
+          La regla es que <strong>el periodo que se paga son siempre catorce
+          días</strong>.
+        </p>
+        <div class="prueba">Quincenal   catorce días siempre, encadenados. La base es el 1-14;
+            a partir de ahí la cadena rueda:
+
+               1 - 14 sep   → se paga el 15
+              15 - 28 sep   → se paga el 29
+              29 sep - 12 oct → se paga el 13
+              13 - 26 oct   → se paga el 27
+              27 oct - 9 nov ...
+
+Mensual     el MES NATURAL COMPLETO (0018):
+              mes de 31 → acumula 1-31, se paga el 1 del siguiente
+              mes de 30 → acumula 1-30, se paga el 1 del siguiente
+              febrero 28 → acumula 1-28, se paga el 1 de marzo
+            Ningún día arrastra: cada uno cae en su propio mes.</div>
+        <p>
+          Ese desplazamiento del corte <em>es</em> el arrastre: ningún día queda
+          fuera de un bloque y ningún bloque paga de más. El ancla de la cadena
+          no necesitó columna propia — la define el puntero del candado, que sólo
+          avanza de bloque en bloque.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>El «cierre real de pago, dos días antes» no hacía falta <span class="veredicto v-mejor">Mejor</span></h4>
+        <p class="cita">
+          «El cierre real para efectos de pago: dos días antes del inicio del
+          bloque siguiente.»
+        </p>
+        <p>
+          Ese apartado se contradecía consigo mismo: la fórmula daba
+          <code>fin − 1</code>, pero la razón que la acompañaba («el día de pago
+          es el primer día del bloque siguiente, y lo de ese día entra en el
+          ciclo nuevo») daba <code>fin</code> a secas. Quedó confirmado que vale
+          la razón: <strong>el bloque cobra sus catorce días y se paga el
+          primer día del siguiente</strong>. En el mensual pasó lo contrario: ahí
+          el corte sí es un día antes del fin de mes, y el día de pago es el
+          último día — pero por decisión de negocio, no por aquella fórmula.
+        </p>
+        <p>
+          Con eso, el cierre del bloque y el cierre de pago son el mismo día, y
+          toda la distinción entre «los dos límites» desaparece. Un concepto
+          entero que no hubo que programar: el día de pago cae fuera del bloque
+          por construcción.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Un solo ciclo abierto por tipo de pago <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          El candado global no es una tabla de ciclos, sino dos punteros en
+          <code>ajustes</code> que guardan el inicio del último ciclo que un
+          administrador confirmó. El ciclo vigente es siempre el siguiente, lo
+          que da gratis las tres reglas del documento: uno a la vez, en orden
+          cronológico, y sin saltarse ninguno.
+        </p>
+        <div class="prueba">ajustes.ultimo_ciclo_q_cerrado   date
+ajustes.ultimo_ciclo_m_cerrado   date
+
+ciclo_vigente(c) = siguiente_periodo(puntero, c)</div>
+        <p>
+          Llegar a saldo cero no lo mueve: hace falta <code>confirmar_ciclo()</code>,
+          que además comprueba que no quede <em>nadie</em> de ese tipo de pago sin
+          liquidar — furgonetas incluidas, que son siempre quincenales. Mientras
+          tanto, el trabajo de ciclos posteriores se registra con normalidad pero
+          queda fuera del rango que se puede cobrar.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>La etiqueta del período ya no miente <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          Era el hueco de más valor de la lista anterior, porque es el único que
+          afecta a un papel que se le entrega a una persona. <code>liquidar_*</code>
+          liquida ahora dentro de un rango: el fin es el cierre del ciclo vigente,
+          y el inicio se ensancha hacia atrás hasta la fecha real más antigua que
+          esa persona tenga pendiente.
+        </p>
+        <div class="prueba">antes  periodo_inicio(current_date, ciclo)   <b>← la etiqueta del día en que se pulsa</b>
+ahora  least(inicio_del_ciclo, min(fecha pendiente))   <i>← lo que de verdad se cobra</i></div>
+        <p>
+          La planilla imprimible hace lo mismo: su subtítulo sale de la fecha más
+          antigua de las filas que se están imprimiendo, no del ciclo en curso.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>El pago del chofer del día, descartado <span class="veredicto v-nunca">No construir</span></h4>
+        <p class="cita">
+          «Al pagarlo, los registros correspondientes se <strong>borran</strong> en
+          vez de marcarse como liquidados.»
+        </p>
+        <p>
+          <code>control de pagos.md</code> pedía un pago de chofer aparte, fuera de
+          ciclos, invisible en los totales y sin dejar historial. Quedó descartado:
+          el chofer cobra dentro de su nómina normal. Un pago que no aparece en
+          ningún total y que borra sus propias filas hace indetectable un pago
+          duplicado y deja sin respuesta cualquier reclamación sobre ese concepto.
+        </p>
+        <p>
+          Lo que sí salió de ahí fue un error de importe que no estaba en ningún
+          documento: la tarifa de chofer <strong>sustituía</strong> la de la
+          persona, así que quien cobrase más que la tarifa de chofer perdía dinero
+          por conducir. <code>0011</code> lo convirtió en un suelo, y
+          <code>0019</code> cambió la forma entera a petición del negocio: la
+          tarifa <strong>no se toca nunca</strong> y conducir da un
+          <strong>plus fijo</strong>, sólo a quien cobre por debajo del umbral.
+        </p>
+        <div class="prueba">0004   case when rol = 'chofer' then tarifa_chofer else t.tarifa_hora end
+0011   case when rol = 'chofer' then greatest(t.tarifa_hora, tarifa_chofer) else t.tarifa_hora end
+0019   tarifa_hora = t.tarifa_hora            <i>(siempre la suya)</i>
+       plus_chofer = <i>case when rol = 'chofer' and t.tarifa_hora &lt; umbral then plus else 0 end</i>
+
+umbral 7,00 EUR/h  ·  plus 6,00 EUR  ·  jornada de 8 h
+  Ana,  12,00 EUR/h    96,00 EUR            <b>por encima del umbral: sin plus</b>
+  Peon,  6,00 EUR/h    48,00 + 6,00 EUR     <b>por debajo: con plus</b>
+
+El plus se congela en la jornada, igual que la tarifa: cambiar
+los dos numeros manana no reescribe lo de ayer.</div>
+      </div>
+
+      <div class="caso">
+        <h4>La baja liquida en vez de esconder <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          <code>dar_baja_trabajador()</code> sólo ponía <code>activo = false</code>.
+          Como <code>v_saldo_*</code> filtra por <code>activo</code> y el front
+          carga los trabajadores con <code>.eq("activo", true)</code>, lo que se le
+          debiera a esa persona <strong>desaparecía de todas las pantallas sin
+          haberse pagado</strong>: una deuda real, fuera de todos los totales, que
+          no había forma de liquidar sin reactivarla a mano por SQL.
+        </p>
+        <p>
+          Ahora liquida todo lo pendiente antes de desactivar — la liquidación
+          forzada que pedía el documento. La entidad se conserva marcada como
+          baja, en vez de borrarse: los recibos de <code>pagos</code> son lo único
+          que acredita lo que se pagó, y borrarlos en cascada dejaría las listas
+          sin cuadrar y sin nada que enseñar ante una reclamación.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>El día se cierra a medianoche <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          No estaba en ningún documento y era un fallo real: el encargado abría el
+          asistente a las 23:50 y enviaba a las 00:10. La fecha se fijaba al abrir,
+          así que el parte se escribía con la fecha de <em>ayer</em> — y
+          <code>enviar_parte</code> hace <code>on conflict do update</code> más un
+          <code>delete</code> de lo no liquidado, o sea que machacaba el parte de
+          ayer con la gente de hoy. Dos días combinados en uno.
+        </p>
+        <p>
+          A eso se sumaba que <code>hoy()</code> iba en UTC
+          (<code>toISOString()</code>), así que en España devolvía la fecha del día
+          anterior entre medianoche y las 01:00 o 02:00 — todos los días, sin que
+          nadie dejara nada abierto.
+        </p>
+        <p>
+          No hizo falta un proceso nocturno. «Cerrado» es la comparación
+          <code>fecha &lt; hoy_local()</code>, evaluada en el momento: un cron
+          podría no ejecutarse, una comparación de fechas siempre es verdad. Un
+          parte ya enviado de un día anterior no se reescribe desde campo; crear el
+          de ayer que se olvidó sigue permitido, y Central conserva la vía para
+          corregir.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ EL DESAJUSTE DE FONDO ============ -->
+    <section id="fondo">
+      <p class="rotulo">Lo primero, porque cambia cómo se lee todo lo demás</p>
+      <h2>Son dos sistemas distintos</h2>
+      <p>
+        No es que la implementación se haya desviado en algunos detalles: en tres
+        puntos centrales <strong>el sistema construido funciona de otra
+        manera</strong>. Y ahora sé por qué: este diseño es de la versión
+        anterior, la que se descartó para empezar de cero. Eso convierte estas
+        tres divergencias en decisiones, no en errores — y en dos de los tres
+        casos lo construido es más sólido.
+      </p>
+
+      <h3>1. Quién tiene el PIN</h3>
+      <div class="cotejo">
+        <div class="lado escrito">
+          <span class="de">Lo escrito</span>
+          <p>El PIN es <strong>de la furgoneta</strong> y rota cada 24 horas. El
+          encargado lo teclea para abrir su turno y quedar asignado a ese vehículo.</p>
+          <p>Los empleados se registran ellos mismos con un
+          <code>PIN_Registro_Inicial</code> de usos limitados, y luego entran
+          <strong>con su teléfono</strong> para ver su QR.</p>
+        </div>
+        <div class="lado">
+          <span class="de">Lo construido</span>
+          <p>El PIN es <strong>del encargado</strong>, caduca a los 30 días y es su
+          credencial de acceso: no abre un turno, abre la aplicación.</p>
+          <p>No existe autorregistro, ni login por teléfono, ni QR. A los empleados
+          los da de alta el administrador desde Central, y ellos no entran a
+          ninguna parte.</p>
+        </div>
+      </div>
+
+      <h3>2. Cómo se registra el día</h3>
+      <div class="cotejo">
+        <div class="lado escrito">
+          <span class="de">Lo escrito</span>
+          <p>Tres tablas de jornada y un <strong>turno que se abre y se cierra</strong>:
+          al teclear el PIN de la furgoneta nacen dos filas a medias
+          (<code>fecha_trabajo</code> en NULL), y se cierran cuando el encargado
+          registra sus propias horas al final del día.</p>
+          <p>«Furgoneta activa» = existe fila con <code>fecha_trabajo IS NULL</code>.</p>
+        </div>
+        <div class="lado">
+          <span class="de">Lo construido</span>
+          <p>Un <code>parte</code> por día y furgoneta, que <strong>se envía
+          entero de una vez</strong> cuando el encargado ya tiene todos los datos.
+          No hay turno abierto, ni filas a medias, ni NULLs temporales.</p>
+          <p>Reenviar el parte del mismo día sustituye lo pendiente y respeta lo
+          ya pagado.</p>
+        </div>
+      </div>
+      <p>
+        Esta es la divergencia más profunda, y la que hace que media docena de
+        reglas del documento <strong>no se puedan ni cumplir ni incumplir</strong>:
+        hablan de estados que en el modelo actual no existen. Todo el andamiaje
+        de «no borres una furgoneta con jornada activa», «no degrades a un
+        encargado a mitad de turno», «bloquea la baja si la fila más reciente
+        tiene campos en NULL» resuelve un problema que el modelo de parte atómico
+        directamente no tiene.
+      </p>
+
+      <h3>3. Qué pasa cuando das de baja a alguien</h3>
+      <div class="cotejo">
+        <div class="lado escrito">
+          <span class="de">Lo escrito</span>
+          <p><strong>DELETE físico</strong>, sin campo <code>activo</code>. Y en
+          cascada: al borrar un empleado se borran sus jornadas, sus adelantos
+          —pagados o no— y <strong>todos sus recibos de pago</strong>.</p>
+        </div>
+        <div class="lado">
+          <span class="de">Lo construido</span>
+          <p><strong>Baja lógica</strong>: <code>activo = false</code> y
+          <code>baja_at</code>. No se borra ni una fila. El histórico de pagos
+          sobrevive a la baja.</p>
+        </div>
+      </div>
+      <p>
+        Aquí lo construido es netamente mejor y <strong>recomiendo no cambiarlo
+        nunca</strong>. Un sistema de nómina que borra los recibos de quien se
+        va no puede responder a una inspección, ni a una reclamación del propio
+        trabajador, ni a la pregunta más básica de contabilidad: cuánto pagué el
+        año pasado. La regla del documento —«al no existir ya en el sistema, no
+        tiene sentido conservar historial»— es exactamente al revés de como
+        funciona la nómina.
+      </p>
+    </section>
+
+    <!-- ============ CORRESPONDENCIA ============ -->
+    <section id="correspondencia">
+      <p class="rotulo">El mapa entre los dos</p>
+      <h2>Qué tabla es cuál</h2>
+      <p>
+        Aquí sólo la correspondencia entre los dos diseños. El esquema completo
+        —columnas, claves, restricciones, funciones y políticas, leído del
+        catálogo— está en <a href="https://claude.ai/code/artifact/9fde0ff4-fecf-4c1f-b624-01c01fc2f989">Estajos en Postgres</a>.
+      </p>
+      <p>
+        Quince tablas diseñadas, dieciséis construidas. Dos del diseño no
+        existen; seis de las construidas no estaban diseñadas.
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>En el diseño</th><th>En la base</th><th>Qué cambió</th></tr></thead>
+          <tbody>
+            <tr><td><code>PIN_Registro_Inicial</code></td><td>—</td><td>No existe. No hay autorregistro.</td></tr>
+            <tr><td><code>PIN_Furgoneta</code></td><td>—</td><td>No existe. <code>pines_encargado</code> es otra cosa: el PIN es de la persona.</td></tr>
+            <tr><td><code>Furgoneta</code></td><td><code>vehiculos</code></td><td>Equivalente. <code>apodo</code>→<code>nombre</code>, <code>costo_plaza</code>→<code>tarifa_plaza</code>. Añade <code>plazas_totales</code> y <code>propietario</code>.</td></tr>
+            <tr><td><code>Empleados</code></td><td><code>trabajadores</code></td><td>Equivalente sin <code>qr</code>. Nombre partido en <code>nombre</code>+<code>apellido</code>; añade <code>cuenta</code>.</td></tr>
+            <tr><td><code>Jornada_Empleado</code><br><code>Jornada_Encargado</code></td><td><code>partes</code> + <code>jornadas</code></td><td>Fusionadas en una tabla con <code>rol</code>, colgando de una cabecera por día.</td></tr>
+            <tr><td><code>Jornada_Furgoneta</code></td><td><code>plazas_vehiculo</code></td><td>Equivalente. Añade <code>editada_manual</code>.</td></tr>
+            <tr><td><code>Temporal</code></td><td><code>temporales</code></td><td>Equivalente, pero <strong>con FK al parte</strong> — el diseño la quería suelta.</td></tr>
+            <tr><td><code>configuracion_temporal</code></td><td><code>ajustes</code></td><td>Superconjunto: añade <code>tarifa_chofer</code> y <code>dia_corte_mensual</code>.</td></tr>
+            <tr><td><code>Adelanto_Empleado</code><br><code>Adelanto_Furgoneta</code></td><td><code>adelantos</code></td><td>Fusionadas, con un CHECK que obliga a apuntar a una cosa o a la otra.</td></tr>
+            <tr><td><code>Pago_Empleado</code><br><code>Pago_Furgoneta</code></td><td><code>pagos</code></td><td>Fusionadas igual. Añade <code>total_devengado</code>, que el diseño no guardaba.</td></tr>
+            <tr><td><code>Lista_Pago_quincenal</code></td><td><code>listas_pago</code></td><td>Equivalente. Añade <code>tipo</code> para poder listar furgonetas.</td></tr>
+            <tr><td><code>Lista_Pago_Detalle</code></td><td><code>listas_pago_items</code></td><td>Equivalente.</td></tr>
+            <tr><td>—</td><td><code>organizaciones</code>, <code>perfiles</code></td><td>Multiempresa con RLS. El diseño asume una sola empresa.</td></tr>
+            <tr><td>—</td><td><code>pines_encargado</code>, <code>intentos_pin</code></td><td>El modelo de acceso que sí se construyó.</td></tr>
+            <tr><td>—</td><td><code>auditoria</code></td><td>Registro de quién hizo qué.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ SE CUMPLE ============ -->
+    <section id="cumple">
+      <p class="rotulo">Veredicto</p>
+      <h2>Lo que sí se cumple</h2>
+      <p>
+        Dieciocho reglas del documento están vivas en la base, aunque en algunos
+        casos con otros nombres. Lo importante: <strong>todo el núcleo del dinero
+        está como se diseñó</strong>.
+      </p>
+      <ul class="lista">
+        <li><strong>El pago es una resta, nunca una suma.</strong> <code>neto = devengado − adelantos</code>, tal cual, en <code>liquidar_trabajador()</code> y <code>liquidar_vehiculo()</code>. Es la regla que el documento subraya dos veces y se respeta al pie de la letra.</li>
+        <li><strong>La furgoneta se cobra multiplicando día a día.</strong> <code>Σ (tarifa × plazas)</code> por cada jornada del ciclo, no una tarifa fija. El documento lo exige explícitamente y así está.</li>
+        <li><strong>Liquidar sella, no borra.</strong> Cada jornada y cada adelanto quedan marcados con el <code>pago_id</code>; el equivalente exacto del <code>fue_liquidado = true</code> del diseño, y más preciso, porque además dice <em>en qué</em> pago entró.</li>
+        <li><strong>Lo liquidado es inmutable.</strong> El documento lo pide para adelantos y pagos. Hasta la semana pasada no se cumplía; ahora los disparadores de la migración <code>0009</code> lo garantizan para jornadas, adelantos y plazas.</li>
+        <li><strong>Lo pendiente sí es editable y borrable.</strong> Mientras no esté liquidado, el administrador puede corregir el monto de un adelanto o eliminarlo. Igual que en el diseño.</li>
+        <li><strong>La tarifa del temporal se copia, no se referencia.</strong> <code>enviar_parte()</code> copia <code>ajustes.tarifa_temporal</code> a la fila del temporal. Cambiar la tarifa mañana no altera los de ayer — exactamente el comportamiento que el documento describe.</li>
+        <li><strong><code>monto > 0</code> en los adelantos.</strong> CHECK en la base, literal.</li>
+        <li><strong>El adelanto lo da sólo el administrador</strong>, desde Central, con fecha del día automática.</li>
+        <li><strong>El ciclo sólo admite quincenal o mensual.</strong> El diseño pedía un CHECK; se hizo con un tipo enumerado, que es la versión estricta de lo mismo.</li>
+        <li><strong>La matrícula es opcional y no es única.</strong> Tal cual.</li>
+        <li><strong>La lista de pago se ejecuta al confirmar</strong>, sin estado intermedio ni «pendiente». El documento lo pide expresamente y así funciona.</li>
+        <li><strong>El encargado de la lista es texto libre</strong>, sin clave foránea. Igual.</li>
+        <li><strong><code>es_encargado</code> decide qué ve cada uno</strong> al entrar. El único cambio es qué ve el que no es encargado: en el diseño su QR, aquí nada.</li>
+        <li><strong>Convertir a encargado es cambiar esa fila</strong>, no crear un registro nuevo. Y ya existe también el camino de vuelta.</li>
+        <li><strong>Degradar a un encargado no toca las jornadas que registró.</strong> Siguen apuntando a él, que sigue existiendo. El documento lo dice y así se comporta.</li>
+        <li><strong>La tarifa de temporales se configura en un solo sitio</strong> para toda la empresa.</li>
+        <li><strong>Central es la única que paga.</strong> Ningún camino desde Campo crea un pago.</li>
+        <li><strong>El detalle de la lista lo calcula el sistema</strong>, no se teclea.</li>
+      </ul>
+    </section>
+
+    <!-- ============ MEJOR ASI ============ -->
+    <section id="mejor">
+      <p class="rotulo">Veredicto</p>
+      <h2>Lo que no se cumple, y está mejor así</h2>
+      <p>
+        Nueve divergencias que <strong>no recomiendo tocar</strong>. En cada una,
+        lo construido resuelve algo que el diseño no había considerado.
+      </p>
+
+      <div class="caso">
+        <h4>Baja lógica en vez de DELETE en cascada <span class="veredicto v-nunca">No construir</span></h4>
+        <p>
+          Ya explicado arriba: borrar a un trabajador se llevaría por delante sus
+          recibos de pago. Un sistema de nómina no puede hacer eso. Lo mismo para
+          las furgonetas.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Multiempresa con RLS <span class="veredicto v-mejor">Añadido</span></h4>
+        <p>
+          El diseño asume una sola empresa. Lo construido separa por
+          <code>org_id</code> y hace que Postgres lo vigile fila a fila. Es lo que
+          permitió detectar y cerrar la fuga por las vistas de la que habla el
+          otro documento.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Adelantos y pagos en una tabla, no en cuatro <span class="veredicto v-mejor">Mejor</span></h4>
+        <p>
+          El diseño duplica la estructura para empleado y para furgoneta. Lo
+          construido usa una tabla con un CHECK que obliga a apuntar a una de las
+          dos cosas. Menos código, menos sitios donde equivocarse, y las consultas
+          de totales salen solas.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>El parte atómico en vez del turno abierto <span class="veredicto v-mejor">Mejor</span></h4>
+        <p>
+          El modelo de turno abierto tiene un fallo estructural que el propio
+          documento detecta y parchea con tres reglas encadenadas: si un encargado
+          desaparece a mitad de turno, su furgoneta se queda marcada como activa
+          <em>para siempre</em>. El parte atómico no puede quedarse a medias, así
+          que ese fallo y sus tres parches sobran.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>El rol de chofer <span class="veredicto v-mejor">Añadido</span></h4>
+        <p>
+          No aparece en ninguna parte del diseño. En la práctica existe y ha
+          cambiado tres veces de forma: primero sustituía la tarifa, luego fue un
+          suelo, y desde <code>0019</code> es un <strong>plus fijo</strong> de
+          6,00 € para quien cobre menos de 7,00 €/h, congelado en la jornada. Es
+          un requisito real del negocio que el documento no recogió, y que sigue
+          moviéndose — por eso los dos números viven en <code>ajustes</code>
+          (<code>umbral_chofer</code>, <code>plus_chofer</code>) y no escritos a
+          mano dentro de la función.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Cuatro detalles menores <span class="veredicto v-mejor">Mejor</span></h4>
+        <p>
+          <code>pagos.total_devengado</code> se guarda además del neto (el diseño
+          sólo guardaba adelantos y total pagado, así que el bruto había que
+          recalcularlo); <code>plazas_vehiculo.editada_manual</code> protege una
+          corrección de Central frente a un reenvío del parte; <code>horas</code>
+          tiene un tope de 24; y existe una tabla de <code>auditoria</code> que el
+          diseño no contemplaba.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ FALTA ============ -->
+    <section id="falta">
+      <p class="rotulo">Veredicto</p>
+      <h2>Lo que faltaba, y ya está</h2>
+      <p>
+        Las reglas del documento que no se cumplían. <strong>Están todas
+        construidas</strong>, en las migraciones <code>0011</code> a
+        <code>0013</code>. Se dejan aquí, con su cita original, para que se vea
+        de dónde salió cada una y con qué criterio se resolvió — sobre todo las
+        dos que no se aplicaron al pie de la letra.
+      </p>
+
+      <div class="caso">
+        <h4>Liquidar debe filtrar por el período del ciclo <span class="veredicto v-cumple">Construido</span></h4>
+        <p class="cita">
+          «<code>total_adelantos</code>: el sistema suma todos los adelantos hechos
+          por ese empleado <strong>dentro del rango
+          <code>fecha_inicio_ciclo</code>–<code>fecha_cierre_ciclo</code></strong>.»
+        </p>
+        <p>
+          Era el hueco número uno de este recuento y <strong>ya está
+          construido</strong>. Los detalles están arriba, en la sección de ciclos:
+          <code>liquidar_*</code> liquida dentro del rango del ciclo vigente, con
+          el inicio ensanchado hacia atrás hasta lo que de verdad se está
+          cobrando.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Una jornada no puede ser cero horas y cero destajo <span class="veredicto v-cumple">Construido</span></h4>
+        <p class="cita">
+          «Pueden tener valor 0 individualmente, pero nunca los dos al mismo
+          tiempo (CHECK: <code>horas_trabajadas > 0 OR pago_destajo > 0</code>).»
+        </p>
+        <p>
+          Hoy los dos CHECK son independientes y ambos admiten cero, así que se
+          puede guardar una jornada que no vale nada y no significa nada:
+        </p>
+        <div class="prueba">jornadas_horas_check     CHECK (horas >= 0 AND horas <= 24)
+jornadas_destajo_check   CHECK (destajo >= 0)
+                         <b>← falta el CHECK conjunto del diseño</b>        <p><strong>Construido en <code>0013</code>.</strong> El CHECK conjunto está puesto en <code>jornadas</code> y en <code>temporales</code>, y <code>enviar_parte</code> lo comprueba antes con un mensaje que se entiende («hay alguien en el parte sin horas ni destajo») en vez de dejar salir el error crudo de la base.</p>
+      </div>
+        <p>Una línea de migración. La regla es buena y es barata.</p>
+      </div>
+
+      <div class="caso">
+        <h4>El administrador debería poder editar la tarifa de un temporal suelto <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          El diseño lo pide expresamente: la tarifa se copia de la configuración
+          al crear, «después de creado, es editable libremente». Hoy la columna
+          <code>temporales.tarifa_hora</code> existe y se rellena, pero
+          <strong>el front la descarta al cargarla</strong> y no hay ningún sitio
+          donde verla ni cambiarla:
+        </p>
+        <div class="prueba">// store/useEstajos.js — el select sí la trae…
+.select("id, nombre, horas, destajo, <i>tarifa_hora</i>, partes(...)")
+
+// …y el mapeo la tira:
+temporales.map((t) => ({ id, nombre_completo, horas_trabajadas,
+                         destajo, fecha, vehiculo_id, encargado_id }))
+                         <b>← tarifa_hora nunca llega a la pantalla</b>        <p><strong>Construido en el front.</strong> El <code>select</code> ya traía <code>tarifa_hora</code> y el mapeo la tiraba; ahora llega a la pantalla y se edita en la propia fila del listado de temporales, sin tocar la tarifa de configuración.</p>
+      </div>
+        <p>
+          Sospecho que esto es parte de lo que te hizo decir que «la tarifa de los
+          temporales no se actualiza». Lo que arreglé la semana pasada fue la
+          tarifa <em>general</em> de configuración, que efectivamente no se
+          guardaba. Lo individual sigue sin existir.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Purga automática a los 60 días <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          El documento la repite en nueve tablas: todo lo que tenga
+          <code>fue_liquidado = true</code> se borra a los 60 días. No hay nada de
+          eso — ni <code>pg_cron</code>, ni función, ni tarea. La base crece para
+          siempre.
+        </p>
+        <p>
+          <strong>Con una salvedad importante:</strong> tal como está escrita,
+          esta regla borraría también los recibos de <code>Pago_Empleado</code> a
+          los 60 días, y eso choca de frente con lo que decíamos arriba sobre
+          conservar el histórico. Yo purgaría jornadas y adelantos liquidados —
+          que ya están resumidos en el pago— y <strong>dejaría los pagos
+          intactos</strong>. Si te parece bien, lo monto así.
+        </p>
+              <p><strong>Construido en <code>0013</code></strong>, con la salvedad que planteaba este mismo apartado: <code>purgar_liquidados()</code> borra jornadas, adelantos, días de furgoneta y temporales de más de 60 días, y <strong>no toca <code>pagos</code> jamás</strong>. El efecto secundario aceptado a sabiendas: el desglose día a día de un pago viejo deja de poder consultarse; el importe, el rango y a quién se le pagó siguen ahí.</p>
+      </div>
+
+      <div class="caso">
+        <h4>Los temporales deberían borrarse solos a la 1:00 AM <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          La pantalla lo prometía y no era verdad; corregí el texto la semana
+          pasada precisamente porque no había nada que lo hiciera. El diseño lo
+          pide. Es la misma pieza de <code>pg_cron</code> que la purga anterior, así
+          que las dos cosas se resuelven juntas.
+        </p>
+              <p><strong>Construido en <code>0013</code> y retirado en <code>0019</code>, a petición.</strong> <code>borrar_temporales_pasados()</code> existe y se llevaba cada noche los de días anteriores, pero esa limpieza hacía imposible mirar el reporte diario de ayer: los eventuales ya no estaban. Ahora duran lo mismo que todo lo demás —hasta la purga de los 60 días— y la función se queda desprogramada, por si alguna vez hace falta llamarla a mano. Es el único punto donde el diseño original se descarta con conocimiento de causa.</p>
+      </div>
+
+      <div class="caso">
+        <h4>Corrección retroactiva sólo si el campo sigue en cero <span class="veredicto v-cumple">Construido</span></h4>
+        <p class="cita">
+          «El encargado puede volver a un día pasado dentro del ciclo actual y
+          editar <code>horas_trabajadas</code> o <code>pago_destajo</code>, sólo si
+          ese campo específico sigue en <code>0</code>.»
+        </p>
+        <p>
+          Es la regla del destajo con precio diferido: se apunta 0 porque todavía
+          no se sabe cuánto vale, y se rellena después. Hoy Campo sí deja elegir
+          una fecha pasada, pero al reenviar el parte <strong>sustituye todo lo
+          pendiente sin mirar si estaba a cero</strong>, así que un encargado puede
+          reescribir horas que ya estaban bien. Ni siquiera está limitado al ciclo
+          actual.
+        </p>
+              <p><strong>Construido en <code>0013</code>, y sustituye a algo más duro.</strong> <code>0011</code> había cerrado el fallo de la medianoche prohibiendo reescribir desde campo cualquier parte de un día pasado. Eso también mataba el caso legítimo que describe esta regla: el destajo con precio diferido, que se apunta a cero porque todavía no se sabe cuánto vale. Ahora se puede volver a un día pasado, pero sólo para rellenar campos que sigan en cero: no borra, no da de alta a nadie nuevo y no pisa ningún valor distinto de cero. El parte de hoy enviado con la fecha de ayer sigue sin poder corromper el de ayer.</p>
+      </div>
+
+      <div class="caso">
+        <h4>«Encargado despedido» en la interfaz <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          Detalle pequeño y muy bien pensado: cuando el encargado que registró una
+          jornada ya no está, la pantalla debe decirlo en vez de dejar un hueco.
+          Con la baja lógica el nombre nunca se pierde, así que basta con marcar
+          los que están de baja donde aparezcan como encargados de un parte.
+        </p>
+              <p><strong>Construido en el front.</strong> Central carga también a los que están de baja, sólo para poder nombrarlos donde salgan como encargados de un parte viejo: ahora dice el nombre y «· dado de baja» en vez de un guion.</p>
+      </div>
+
+      <div class="caso">
+        <h4>El temporal ocupa plaza, y esa plaza se paga <span class="veredicto v-cumple">Construido</span></h4>
+        <p>
+          Ninguno de los tres documentos dice qué pasa con el asiento de un
+          eventual. La base tampoco lo decía: <code>enviar_parte()</code> contaba
+          las plazas por el número de jornadas, así que ocho en nómina y tres
+          eventuales facturaban ocho. La furgoneta llevó once cuerpos y cobró por
+          ocho.
+        </p>
+        <p>
+          <strong>Construido en <code>0022</code>.</strong> Las plazas son ahora
+          todos los que iban dentro. Lo que se le paga a la furgoneta es el sitio
+          ocupado, no la nómina de quien lo ocupa —el eventual sigue cobrando en
+          mano, sin fila en <code>pagos</code>—. Y como el recuento tiene que
+          sobrevivir a las correcciones, se mantiene solo por tres caminos: el
+          envío del parte, <code>borrar_jornadas()</code> y un disparador sobre
+          <code>temporales</code>, que existe porque Central los borra con un
+          <code>delete</code> directo desde el navegador. La misma enfermedad que
+          <code>0019</code> curó para las jornadas, y la misma cura.
+        </p>
+        <p>
+          El tope de <code>plazas_totales</code> se quedó midiéndose sólo contra el
+          equipo en nómina, a propósito: es un dato informativo, y no se quiso que
+          un eventual de más tumbara el parte de un encargado a las nueve de la
+          noche.
+        </p>
+      </div>
+
+      <div class="caso">
+        <h4>Cuatro más, de menor calado <span class="veredicto v-cumple">Construido</span></h4>
+        <ul class="lista">
+          <li><strong><code>plazas &gt; 0 and plazas &lt; 100</code></strong>, puesto en <code>0013</code>. Y poner un día a cero plazas ya no guarda un día que vale 0,00 €: <code>editar_plazas_dia</code> borra la fila, que es lo que «ese día no salió» significa de verdad.</li>
+          <li><strong>La baja de una furgoneta se niega</strong> si quedan jornadas de empleados sin liquidar en sus partes. La pantalla enseña cuántas y vuelve a preguntar, en vez de tragarse el error: la segunda pulsación pasa <code>p_forzar</code>.</li>
+          <li><strong>Botón de generar un PIN nuevo</strong> en la propia ficha del encargado, sin pasar por el modal de PINs de Registros.</li>
+          <li><strong><code>dia_corte_mensual</code> retirado</strong>, y aquí me aparté del documento a propósito. La regla pedía «que haga algo», pero al quedar el ciclo mensual anclado al mes con corte fijo en el último día, un día de corte configurable <em>contradice</em> el modelo en vez de completarlo: haría que <code>periodo_inicio()</code> dependiese de una fila de ajustes y dejase de ser <code>immutable</code>. La respuesta honesta a una columna muerta que ya no encaja no es darle un uso, es quitarla.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ RESCATABLE ============ -->
+    <section id="rescatable">
+      <p class="rotulo">Lo que más me interesa del documento</p>
+      <h2>Lo rescatable</h2>
+      <p>
+        Al margen de reglas concretas, hay cuatro cosas en este documento que
+        valen más que su lista de campos.
+      </p>
+
+      <h3>Piensa en los casos borde antes de que ocurran</h3>
+      <p>
+        La cadena de razonamiento sobre el encargado que desaparece a mitad de
+        turno —y cómo eso dejaría una furgoneta bloqueada para siempre— es
+        exactamente el tipo de análisis que evita una llamada a las tres de la
+        mañana. Que el modelo final no necesite ese parche no le quita mérito:
+        detectar el problema es lo difícil.
+      </p>
+
+      <h3>La distinción entre copiar y referenciar</h3>
+      <p>
+        «El sistema <strong>copia</strong> el valor, no queda como una referencia
+        en vivo.» Es la regla que hace que subir la tarifa mañana no reescriba lo
+        que se pagó ayer, y está aplicada con criterio en la tarifa del temporal,
+        la del chofer y la de la plaza. Es la idea más valiosa del documento y ya
+        está en el código.
+      </p>
+
+      <h3>El PIN rotatorio de furgoneta, como idea suelta</h3>
+      <p>
+        No encaja con el modelo actual y no propongo construirlo. Pero la
+        intuición de fondo —que una credencial que se usa a diario debe caducar
+        sola— sí es buena, y hoy el PIN del encargado dura 30 días sin avisar a
+        nadie de que va a caducar. Un aviso en Central cuando a un PIN le queden
+        pocos días recogería esa idea sin cambiar el modelo.
+      </p>
+
+      <h3>El QR sigue nombrando una pantalla</h3>
+      <p>
+        En el diseño, cada empleado tenía un <code>qr</code> y la Central lo
+        escaneaba. El QR no existe en ninguna parte del código — pero la pestaña
+        <strong>sigue llamándose «Escanear»</strong> y lo que hace es buscar por
+        nombre o teléfono. Es un fósil del diseño original. O se construye el QR,
+        o la pestaña debería llamarse «Buscar», que es lo que hace.
+      </p>
+    </section>
+
+    <!-- ============ DECISION ============ -->
+    <section id="decision">
+      <p class="rotulo">Necesito que decidas</p>
+      <h2>Un cambio mío que contradice el diseño</h2>
+
+      <div class="aviso resuelto">
+        <h4>Las listas de pago mensuales · revertido</h4>
+        <p>
+          El documento es explícito: la lista de pago
+          <strong>«aplica únicamente a empleados con <code>tipo_pago =
+          quincenal</code>»</strong>. Hasta la tabla se llama
+          <code>Lista_Pago_quincenal</code>.
+        </p>
+        <p>
+          Yo la había habilitado también para el ciclo mensual, sin conocer este
+          documento. Era un error: la lista existe para repartir efectivo en mano
+          a través de un tercero, y ésa es una práctica quincenal.
+          <strong>Ya está revertido</strong> — a los mensuales se les paga desde
+          Escanear, uno a uno.
+        </p>
+        <p>
+          Lo único que quedó de aquel cambio es una línea que explica la ausencia:
+          antes, al pasar a Mensual, la tarjeta desaparecía sin decir por qué, y
+          eso era justo lo que llevaba a pensar que faltaba algo.
+        </p>
+      </div>
+
+      <div class="aviso resuelto">
+        <h4>El pago suelto del chofer · descartado</h4>
+        <p>
+          <code>control de pagos.md</code> describía un cuarto canal de pago: el
+          chofer del día, fuera de ciclos, invisible en los totales y borrando sus
+          filas al pagarse. Quedó decidido que <strong>no existe tal pago</strong>:
+          el chofer cobra dentro de su nómina normal, y esa sección del documento
+          describe algo que no se quiere.
+        </p>
+        <p>
+          Lo que sí cambió es cómo se calcula ese día, y en dos pasos. Antes la
+          tarifa de chofer <em>sustituía</em> a la propia, así que quien cobrase por
+          encima perdía dinero cada vez que conducía; <code>0011</code> la convirtió
+          en un <strong>suelo</strong> —la mayor de las dos—, y <code>0019</code>
+          cambió la forma entera: la tarifa no se toca nunca, y quien cobre por
+          debajo del umbral se lleva un <strong>plus fijo</strong> ese día,
+          congelado en la jornada igual que la tarifa. Los dos números viven en
+          <code>ajustes</code> y desde <code>0021</code> se tocan desde Central.
+        </p>
+      </div>
+
+      <h3>Lo que sí se mantiene de este diseño</h3>
+      <p>
+        Aunque el modelo de datos sea de la versión anterior, hay tres criterios
+        de este documento que siguen siendo los vuestros y que conviene tratar
+        como norma, no como historia:
+      </p>
+      <ul class="lista">
+        <li><strong>La secuencia temporal:</strong> qué se registra antes que qué, y qué no se puede tocar una vez sellado.</li>
+        <li><strong>El manejo de los ciclos de pago:</strong> liquidar dentro del rango del ciclo, no barriendo todo lo pendiente. Era el hueco número uno; está construido en <code>0012_ciclos.sql</code>.</li>
+        <li><strong>El criterio de precios:</strong> copiar la tarifa a la fila en el momento, nunca referenciarla en vivo. Esto ya se cumple entero.</li>
+      </ul>
+
+      <div class="aviso resuelto">
+        <h4>Y una pieza que no pedía ningún documento: el corte de emergencia</h4>
+        <p>
+          Un botón en Configuración, con contraseña, que desconecta la aplicación
+          de la base al instante y para todo el mundo. Pensado para el momento en
+          que alguien está sacando datos y hay que cortar sin esperar a nadie.
+        </p>
+        <p>
+          <strong>No se hizo con una bandera</strong>, y la razón es la misma que
+          explica media auditoría: la clave <code>anon</code> viaja dentro del
+          JavaScript que descarga cualquiera, así que una bandera en una tabla o
+          en el navegador no corta nada — quien tenga sesión sigue llamando a
+          PostgREST con <code>curl</code>. <code>activar_panico()</code> retira
+          los permisos de verdad, dentro de Postgres, a <code>anon</code>, a
+          <code>authenticated</code> y al pseudo-rol <code>PUBLIC</code>, que es
+          de donde colgaban en realidad.
+        </p>
+        <p>
+          Volver a abrir <strong>no se puede desde la aplicación</strong>: hace
+          falta el SQL Editor de Supabase y
+          <code>BACKEND/scripts/restablecer-acceso.sql</code>. Eso es
+          deliberado — si el botón se pudiera deshacer desde dentro, quien
+          hubiera entrado podría deshacerlo también.
+        </p>
+      </div>
+
+      <h3>Lo que queda por decidir</h3>
+      <p>
+        Dos cosas siguen abiertas, y ninguna bloquea nada de lo construido:
+      </p>
+      <ul class="lista">
+        <li>
+          <strong>El mensual.</strong> <span class="veredicto v-cumple">Cerrado</span>
+          Dio la vuelta entera y acabó donde empezó. Se implementó primero como
+          <strong>mes natural completo, pagado el día 1 del siguiente</strong> —la
+          lectura literal de «se paga el mes −1»—; en <code>0015</code> se cambió
+          a cortar el penúltimo día y pagar el último, con el último día
+          arrastrando al mes siguiente; y en <code>0018</code>, a petición del
+          negocio, volvió al mes natural completo. Un mes de 31 acumula del 1 al
+          31 y se paga el 1 del siguiente. Ningún día arrastra.
+          <br><br>
+          Que la lectura original resultara ser la buena no significa que
+          <code>0015</code> sobrara: sin ese rodeo nadie habría sabido cuál de las
+          dos lecturas quería el negocio. Lo que sí demuestra es que el día de
+          pago no debe escribirse en ninguna parte — sale solo de
+          <code>hoy &gt; periodo_fin</code>, y por eso las tres versiones han
+          cabido en dos ramas de <code>periodo_inicio</code> y
+          <code>periodo_fin</code> sin tocar nada más.
+        </li>
+        <li>
+          <strong>Las furgonetas en lote.</strong> <code>control de pagos.md</code>
+          dice que se pagan «siempre individual, nunca en lote», pero el lote de
+          furgonetas existe y funciona. Se ha dejado como está: quitarlo era
+          eliminar algo que nadie pidió eliminar. Si la regla del documento es
+          firme, es una comprobación en <code>generar_lista</code>.
+        </li>
+      </ul>
+
+      <p>
+        De la lista de huecos ya no queda ninguno: los diez que no tocaban a los
+        ciclos entraron en <code>0013</code>, junto con los dos que no salían de
+        ningún documento — el neto negativo, que borraba la deuda cuando los
+        adelantos superaban lo devengado, y la fecha del adelanto, que no se
+        podía elegir y ahora decide en qué ciclo cae el descuento.
+      </p>
+      <p>
+        Las veintidós migraciones están escritas; <code>0001</code>–<code>0014</code>
+        se aplicaron en Supabase de una vez con <code>estajos-completo.sql</code>
+        sobre un proyecto vacío, y de <code>0015</code> en adelante van en
+        <code>estajos-pendiente.sql</code>, que lo arma
+        <code>DESPLIEGUE/generar.sh</code> y se pega entero: todas son
+        re-aplicables, así que volver a pasar el lote recoge también las
+        correcciones posteriores. Lo que hay que hacer <strong>a mano</strong> en el
+        proyecto desplegado está en <code>Correcciones-deploy.md</code>: activar
+        <code>pg_cron</code> (Database → Extensions), pasar
+        <code>BACKEND/scripts/reparar-despliegue.sql</code> —el administrador se
+        creó sin pasar por <code>crear_organizacion()</code>, así que la
+        organización nació sin candado de ciclos ni contraseña de pánico— y
+        desplegar la Edge Function <code>campo-login</code>, sin la cual el
+        teclado de campo rechaza cualquier PIN.
+        <code>comprobar-migraciones.sql</code> lo dice todo en sus filas.
+      </p>
+    </section>
+
+  </main>
+</div>

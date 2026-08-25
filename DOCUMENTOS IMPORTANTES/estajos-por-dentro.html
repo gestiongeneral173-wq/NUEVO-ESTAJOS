@@ -1,0 +1,1778 @@
+<title>Estajos por dentro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+  /* ---------- fichas de color: claro por defecto, todo en tokens ---------- */
+  :root {
+    --fondo:      #EEF1F4;
+    --papel:      #FFFFFF;
+    --papel-alt:  #F5F7F9;
+    --tinta:      #101820;
+    --tinta-2:    #3C4854;
+    --tinta-3:    #66707C;
+    --linea:      #D7DEE5;
+    --linea-2:    #E6EBF0;
+    --acero:      #24597F;
+    --acero-suave:#E4EDF5;
+    --ladrillo:   #A23B3B;
+    --ladrillo-bg:#F7E9E8;
+    --ocre:       #8A6234;
+    --ocre-bg:    #F7EFE4;
+    --verde:      #2E6B52;
+    --verde-bg:   #E4F0EA;
+    --sombra:     0 1px 2px rgba(16,24,32,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo:      #0B1117;
+      --papel:      #121B23;
+      --papel-alt:  #16202A;
+      --tinta:      #DEE6ED;
+      --tinta-2:    #AEBCC8;
+      --tinta-3:    #8494A2;
+      --linea:      #24313D;
+      --linea-2:    #1C2731;
+      --acero:      #79ADD8;
+      --acero-suave:#16283A;
+      --ladrillo:   #E08585;
+      --ladrillo-bg:#2E1B1C;
+      --ocre:       #D6AA6E;
+      --ocre-bg:    #2B2317;
+      --verde:      #78C2A0;
+      --verde-bg:   #14261F;
+      --sombra:     none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo:      #0B1117;
+    --papel:      #121B23;
+    --papel-alt:  #16202A;
+    --tinta:      #DEE6ED;
+    --tinta-2:    #AEBCC8;
+    --tinta-3:    #8494A2;
+    --linea:      #24313D;
+    --linea-2:    #1C2731;
+    --acero:      #79ADD8;
+    --acero-suave:#16283A;
+    --ladrillo:   #E08585;
+    --ladrillo-bg:#2E1B1C;
+    --ocre:       #D6AA6E;
+    --ocre-bg:    #2B2317;
+    --verde:      #78C2A0;
+    --verde-bg:   #14261F;
+    --sombra:     none;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    background: var(--fondo);
+    color: var(--tinta);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hoja {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 4vw, 48px) 96px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 56px;
+  }
+  @media (min-width: 1080px) {
+    .hoja { grid-template-columns: 210px minmax(0, 1fr); }
+  }
+
+  /* ---------- cabecera ---------- */
+  .cabecera {
+    grid-column: 1 / -1;
+    border-bottom: 2px solid var(--tinta);
+    padding: clamp(40px, 7vw, 76px) 0 22px;
+    margin-bottom: 44px;
+  }
+  .sello {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--acero);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.3rem, 6.2vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -.028em;
+    text-wrap: balance;
+    margin: 0 0 18px;
+  }
+  .entradilla {
+    font-size: clamp(1.02rem, 2.1vw, 1.18rem);
+    color: var(--tinta-2);
+    max-width: 62ch;
+    margin: 0;
+  }
+  .ficha-cabecera {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--linea);
+    border: 1px solid var(--linea);
+  }
+  .ficha-cabecera div { background: var(--papel); padding: 12px 14px; }
+  .ficha-cabecera dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--tinta-3); margin: 0 0 5px;
+  }
+  .ficha-cabecera dd {
+    margin: 0; font-family: "Archivo", sans-serif; font-weight: 600;
+    font-size: .93rem; color: var(--tinta);
+  }
+
+  /* ---------- índice lateral ---------- */
+  .indice { display: none; }
+  @media (min-width: 1080px) {
+    .indice {
+      display: block;
+      position: sticky;
+      top: 32px;
+      align-self: start;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      border-top: 1px solid var(--linea);
+      padding-top: 14px;
+    }
+    .indice p {
+      margin: 0 0 12px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--tinta-3); font-size: 10px;
+    }
+    .indice a {
+      display: block; padding: 5px 0; color: var(--tinta-2);
+      text-decoration: none; border-bottom: 1px solid var(--linea-2);
+    }
+    .indice a:hover, .indice a:focus-visible { color: var(--acero); }
+  }
+
+  main { min-width: 0; }
+
+  section { margin-bottom: 68px; scroll-margin-top: 24px; }
+  .rotulo {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--acero); margin: 0 0 10px;
+  }
+  h2 {
+    font-family: "Archivo", sans-serif; font-weight: 700;
+    font-size: clamp(1.5rem, 3.4vw, 2.05rem);
+    line-height: 1.12; letter-spacing: -.02em; text-wrap: balance;
+    margin: 0 0 18px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--tinta);
+  }
+  h3 {
+    font-family: "Archivo", sans-serif; font-weight: 600;
+    font-size: 1.12rem; letter-spacing: -.01em; text-wrap: balance;
+    margin: 34px 0 12px;
+  }
+  p { max-width: 68ch; margin: 0 0 16px; }
+  main a { color: var(--acero); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 600; }
+  code, .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .86em;
+  }
+  p code, li code, td code {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    padding: .08em .34em; border-radius: 2px; white-space: nowrap;
+  }
+  ul.lista { max-width: 68ch; padding-left: 0; list-style: none; margin: 0 0 18px; }
+  ul.lista li {
+    position: relative; padding-left: 20px; margin-bottom: 9px;
+  }
+  ul.lista li::before {
+    content: ""; position: absolute; left: 3px; top: .62em;
+    width: 7px; height: 1px; background: var(--acero);
+  }
+
+  /* ---------- diagrama de capas ---------- */
+  .diagrama {
+    background: var(--papel); border: 1px solid var(--linea);
+    padding: clamp(16px, 3vw, 28px); margin: 0 0 26px;
+    overflow-x: auto;
+  }
+  .diagrama svg { display: block; min-width: 620px; width: 100%; height: auto; }
+
+  /* ---------- las tres puertas ---------- */
+  .puertas {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px; background: var(--linea); border: 1px solid var(--linea);
+    margin-bottom: 22px;
+  }
+  .puerta { background: var(--papel); padding: 18px 18px 20px; }
+  .puerta h4 {
+    font-family: "Archivo", sans-serif; font-size: .98rem; font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .puerta .quien {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--tinta-3); margin: 0 0 12px; display: block;
+  }
+  .puerta p { font-size: .9rem; margin: 0; color: var(--tinta-2); max-width: none; }
+
+  /* ---------- flujos ---------- */
+  .flujo {
+    border-top: 1px solid var(--linea);
+    padding: 20px 0 4px;
+  }
+  .flujo:last-of-type { border-bottom: 1px solid var(--linea); margin-bottom: 22px; }
+  .flujo > h4 {
+    font-family: "Archivo", sans-serif; font-size: 1.02rem; font-weight: 600;
+    margin: 0 0 4px; letter-spacing: -.01em;
+  }
+  .origen {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--tinta-3); display: block; margin-bottom: 14px;
+  }
+  .cadena {
+    display: grid; gap: 1px; background: var(--linea-2);
+    border: 1px solid var(--linea-2); margin-bottom: 14px;
+  }
+  @media (min-width: 700px) { .cadena { grid-template-columns: 1fr 1fr 1fr; } }
+  .paso { background: var(--papel); padding: 12px 14px 14px; }
+  .paso .n {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--acero); display: block; margin-bottom: 7px;
+  }
+  .paso .cuerpo {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; line-height: 1.5; color: var(--tinta); word-break: break-word;
+  }
+  .paso .nota {
+    font-size: .84rem; color: var(--tinta-3); margin: 7px 0 0; max-width: none;
+  }
+  .flujo > p { font-size: .93rem; color: var(--tinta-2); }
+
+  /* ---------- tablas ---------- */
+  .tabla-envoltura { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--linea); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--papel); }
+  th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--tinta-3); text-align: left; font-weight: 500;
+    padding: 11px 14px; border-bottom: 1px solid var(--tinta);
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 14px; border-bottom: 1px solid var(--linea-2);
+    font-size: .93rem; vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+  /* ---------- estado ---------- */
+  .estado {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    padding: 3px 8px; white-space: nowrap; display: inline-block;
+    border: 1px solid currentColor;
+  }
+  .estado.cerrado { color: var(--verde); background: var(--verde-bg); }
+  .estado.abierto { color: var(--ocre);  background: var(--ocre-bg); }
+
+  .severidad { display: inline-block; width: 100%; }
+  .grave  { color: var(--ladrillo); font-weight: 600; }
+  .medio  { color: var(--ocre); font-weight: 600; }
+  .leve   { color: var(--tinta-3); }
+
+  /* ---------- hueco destacado ---------- */
+  .hueco {
+    background: var(--papel); border: 1px solid var(--linea);
+    border-top: 3px solid var(--ladrillo);
+    padding: 20px 20px 6px; margin: 0 0 18px;
+  }
+  .hueco.resuelto { border-top-color: var(--verde); }
+  .hueco h4 {
+    font-family: "Archivo", sans-serif; font-size: 1.05rem; font-weight: 600;
+    margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline;
+  }
+  .hueco p { font-size: .93rem; }
+  .prueba {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; line-height: 1.65; color: var(--tinta-2);
+    padding: 12px 14px; margin: 0 0 16px; overflow-x: auto; white-space: pre;
+  }
+  .prueba b { color: var(--ladrillo); font-weight: 600; }
+  .prueba i { color: var(--verde); font-style: normal; font-weight: 600; }
+
+  .cita {
+    border-left: 2px solid var(--acero); padding: 2px 0 2px 18px;
+    margin: 0 0 20px; color: var(--tinta-2); font-size: .96rem; max-width: 64ch;
+  }
+
+  :focus-visible { outline: 2px solid var(--acero); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="hoja">
+
+  <header class="cabecera">
+    <div class="sello">
+      <span>Auditoría de enlace front ↔ base</span>
+      <span>25 ago 2026</span>
+      <span>rama master</span>
+      <span>0019–0022 · el plus, el PIN visible y la plaza del temporal</span>
+    </div>
+    <h1>Estajos por dentro</h1>
+    <p class="entradilla">
+      Qué llama cada pantalla, qué hace la base cuando la llaman, y qué vuelve.
+      Veintiséis flujos, tres puertas de entrada a Postgres, y los huecos que
+      fueron saliendo al repasarlo — <strong>ya no queda ninguno abierto</strong>.
+      Dos piezas nuevas tienen sección propia: los <strong>ciclos de pago</strong>,
+      que antes no existían, y el <strong>corte de emergencia</strong>, que
+      desconecta la aplicación de la base cuando hace falta cortar de golpe.
+    </p>
+    <dl class="ficha-cabecera">
+      <div><dt>Front</dt><dd>React 18 · Vite</dd></div>
+      <div><dt>Base</dt><dd>Postgres 17 · Supabase</dd></div>
+      <div><dt>Tablas</dt><dd><a href="https://claude.ai/code/artifact/9fde0ff4-fecf-4c1f-b624-01c01fc2f989">16 + 3 vistas ↗</a></dd></div>
+      <div><dt>Funciones</dt><dd>46 · 22 invocadas</dd></div>
+      <div><dt>Migraciones</dt><dd>0001 – 0022</dd></div>
+    </dl>
+  </header>
+
+  <nav class="indice" aria-label="Índice">
+    <p>Índice</p>
+    <a href="#mapa">El mapa</a>
+    <a href="#puertas">Las tres puertas</a>
+    <a href="#acceso">Entrar y salir</a>
+    <a href="#campo">Campo</a>
+    <a href="#carga">Central · la carga</a>
+    <a href="#registros">Central · Registros</a>
+    <a href="#escanear">Central · Escanear</a>
+    <a href="#reporte">Central · Reporte</a>
+    <a href="#resumen">Central · Resumen</a>
+    <a href="#vehiculos">Central · Vehículos</a>
+    <a href="#juan">Lo de Juan Pérez</a>
+    <a href="#ciclos">Los ciclos de pago</a>
+    <a href="#panico">El corte de emergencia</a>
+    <a href="#huecos">Los huecos</a>
+    <a href="#pendiente">Lo que dejo abierto</a>
+    <a href="#produccion">Puesta en producción</a>
+    <a href="https://claude.ai/code/artifact/9fde0ff4-fecf-4c1f-b624-01c01fc2f989">↗ El esquema SQL</a>
+  </nav>
+
+  <main>
+
+    <!-- ================= EL MAPA ================= -->
+    <section id="mapa">
+      <p class="rotulo">Cómo está montado</p>
+      <h2>El mapa en una página</h2>
+      <p>
+        No hay servidor propio. El navegador habla directamente con Supabase, y
+        quien decide qué puede ver y tocar cada uno es Postgres, no el front.
+        Esa es la idea que sostiene todo lo demás: <strong>si la pantalla
+        ofreciera algo que la base va a rechazar, el fallo sería de la
+        pantalla</strong>, no un agujero de seguridad.
+      </p>
+
+      <div class="diagrama">
+        <svg viewBox="0 0 760 320" role="img" aria-labelledby="diag-t">
+          <title id="diag-t">Las capas: pantallas, hooks de estado, cliente de Supabase, la API, y Postgres con RLS</title>
+          <g font-family="IBM Plex Mono, monospace" font-size="11">
+
+            <!-- capa 1: pantallas -->
+            <rect x="10" y="10" width="740" height="52" fill="var(--papel-alt)" stroke="var(--linea)"/>
+            <text x="24" y="30" fill="var(--acero)" font-size="9.5" letter-spacing="1.4">PANTALLAS</text>
+            <text x="24" y="48" fill="var(--tinta)">PinLogin · CampoInicio · Wizard  │  Escanear · Reporte · Resumen · Registros · Vehículos · Config</text>
+
+            <line x1="380" y1="62" x2="380" y2="82" stroke="var(--tinta-3)" stroke-width="1"/>
+
+            <!-- capa 2: hooks -->
+            <rect x="10" y="82" width="360" height="52" fill="var(--papel-alt)" stroke="var(--linea)"/>
+            <text x="24" y="102" fill="var(--acero)" font-size="9.5" letter-spacing="1.4">ESTADO DE CAMPO</text>
+            <text x="24" y="120" fill="var(--tinta)">useCampo()</text>
+            <rect x="390" y="82" width="360" height="52" fill="var(--papel-alt)" stroke="var(--linea)"/>
+            <text x="404" y="102" fill="var(--acero)" font-size="9.5" letter-spacing="1.4">ESTADO DE CENTRAL</text>
+            <text x="404" y="120" fill="var(--tinta)">useEstajos()  ·  { state, actions }</text>
+
+            <line x1="380" y1="134" x2="380" y2="154" stroke="var(--tinta-3)" stroke-width="1"/>
+
+            <!-- capa 3: cliente -->
+            <rect x="10" y="154" width="740" height="44" fill="var(--acero-suave)" stroke="var(--acero)"/>
+            <text x="24" y="172" fill="var(--acero)" font-size="9.5" letter-spacing="1.4">CLIENTE</text>
+            <text x="24" y="189" fill="var(--tinta)">supabase-js  ·  lib/supabase.js  ·  clave anon (pública)  ·  sesión en localStorage</text>
+
+            <!-- tres bajadas -->
+            <line x1="140" y1="198" x2="140" y2="222" stroke="var(--tinta-3)"/>
+            <line x1="380" y1="198" x2="380" y2="222" stroke="var(--tinta-3)"/>
+            <line x1="620" y1="198" x2="620" y2="222" stroke="var(--tinta-3)"/>
+
+            <!-- capa 4: API -->
+            <rect x="10" y="222" width="240" height="40" fill="var(--papel-alt)" stroke="var(--linea)"/>
+            <text x="24" y="247" fill="var(--tinta)">PostgREST  /rest/v1</text>
+            <rect x="260" y="222" width="240" height="40" fill="var(--papel-alt)" stroke="var(--linea)"/>
+            <text x="274" y="247" fill="var(--tinta)">GoTrue  /auth/v1</text>
+            <rect x="510" y="222" width="240" height="40" fill="var(--papel-alt)" stroke="var(--linea)"/>
+            <text x="524" y="247" fill="var(--tinta)">Edge  campo-login</text>
+
+            <line x1="130" y1="262" x2="130" y2="282" stroke="var(--tinta-3)"/>
+            <line x1="380" y1="262" x2="380" y2="282" stroke="var(--tinta-3)"/>
+            <line x1="630" y1="262" x2="630" y2="282" stroke="var(--tinta-3)"/>
+
+            <!-- capa 5: postgres -->
+            <rect x="10" y="282" width="740" height="30" fill="var(--acero)" stroke="var(--acero)"/>
+            <text x="24" y="302" fill="var(--papel)" font-weight="600">POSTGRES  ·  RLS por organización  ·  16 tablas  ·  3 vistas  ·  funciones SECURITY DEFINER</text>
+          </g>
+        </svg>
+      </div>
+
+      <p>
+        La clave <code>anon</code> viaja dentro del JavaScript que descarga
+        cualquiera: <strong>es pública por diseño</strong>. Lo único que separa
+        a un curioso de tus datos es lo que Postgres permita hacer con esa
+        clave. Por ahí salieron dos de los seis huecos.
+      </p>
+    </section>
+
+    <!-- ================= LAS PUERTAS ================= -->
+    <section id="puertas">
+      <p class="rotulo">El concepto que explica todo lo demás</p>
+      <h2>Las tres puertas a la base</h2>
+      <p>
+        Cada cosa que hace la aplicación entra a Postgres por una de estas tres
+        puertas. Saber por cuál entra dice quién la vigila.
+      </p>
+
+      <div class="puertas">
+        <div class="puerta">
+          <h4>Tabla directa</h4>
+          <span class="quien">Vigila: RLS</span>
+          <p>
+            El front lee o escribe la tabla tal cual. Postgres aplica la
+            política de esa tabla con los permisos de quien pregunta. Es la
+            puerta de las lecturas y de los cambios sencillos.
+          </p>
+        </div>
+        <div class="puerta">
+          <h4>Función RPC</h4>
+          <span class="quien">Vigila: la propia función</span>
+          <p>
+            <code>SECURITY DEFINER</code>: corre con los permisos de su dueño y
+            se salta RLS a propósito, porque toca varias tablas a la vez. A
+            cambio comprueba ella misma con <code>es_admin()</code> y
+            <code>mi_org()</code>. Es la puerta del dinero.
+          </p>
+        </div>
+        <div class="puerta">
+          <h4>Edge Function</h4>
+          <span class="quien">Vigila: la clave de servicio</span>
+          <p>
+            Sólo <code>campo-login</code>. Es la única pieza que ve la
+            <code>SERVICE_ROLE_KEY</code>, y existe para que el PIN nunca se
+            compruebe desde el navegador.
+          </p>
+        </div>
+      </div>
+
+      <p>
+        Todo cuelga de una sola fila: <code>perfiles</code>, que ata tu usuario
+        de Supabase a una organización y a un rol. <code>mi_org()</code>,
+        <code>mi_rol()</code>, <code>mi_trabajador()</code> y
+        <code>es_admin()</code> la leen, y son las cuatro funciones que aparecen
+        en casi todas las políticas. El front consulta esa misma fila al
+        arrancar, así que pantalla y base miran exactamente lo mismo.
+      </p>
+    </section>
+
+    <!-- ================= ACCESO ================= -->
+    <section id="acceso">
+      <p class="rotulo">Flujos · Acceso</p>
+      <h2>Entrar y salir</h2>
+
+      <div class="flujo">
+        <h4>Entrar en Central (administración)</h4>
+        <span class="origen">auth/LoginCentral.jsx → AuthProvider.entrarCentral()</span>
+        <div class="cadena">
+          <div class="paso">
+            <span class="n">Pantalla</span>
+            <div class="cuerpo">correo + contraseña</div>
+          </div>
+          <div class="paso">
+            <span class="n">Llama a</span>
+            <div class="cuerpo">auth.signInWithPassword()<br>select perfiles</div>
+          </div>
+          <div class="paso">
+            <span class="n">La base</span>
+            <div class="cuerpo">política perfil_propio</div>
+            <p class="nota">Sólo devuelve tu propia fila.</p>
+          </div>
+        </div>
+        <p>
+          Si el perfil no existe, no está activo o no es <code>admin</code>, el
+          front cierra la sesión que acaba de abrir. El rol <strong>no se lee
+          del token</strong>, se consulta en la tabla: es lo mismo que miran las
+          políticas, así que no hay forma de que la pantalla enseñe algo que la
+          base fuese a negar después.
+        </p>
+      </div>
+
+      <div class="flujo">
+        <h4>Entrar en Campo con PIN</h4>
+        <span class="origen">campo/PinLogin.jsx → AuthProvider.entrarConPin()</span>
+        <div class="cadena">
+          <div class="paso">
+            <span class="n">Pantalla</span>
+            <div class="cuerpo">4 dígitos</div>
+          </div>
+          <div class="paso">
+            <span class="n">Llama a</span>
+            <div class="cuerpo">functions.invoke("campo-login")<br>→ verificar_pin(pin, huella)<br>→ admin.generateLink()</div>
+          </div>
+          <div class="paso">
+            <span class="n">Vuelve</span>
+            <div class="cuerpo">token de un solo uso<br>→ auth.verifyOtp()</div>
+            <p class="nota">Se convierte en sesión real.</p>
+          </div>
+        </div>
+        <p>
+          El PIN nunca sale del servidor: la Edge Function lo compara contra el
+          hash <code>bcrypt</code> con la clave de servicio, y si acierta pide a
+          GoTrue un enlace mágico que el navegador canjea por sesión. La cuenta
+          del encargado la creó <code>generar_pin()</code> y <strong>no tiene
+          contraseña</strong> — el PIN es su única llave.
+        </p>
+      </div>
+
+      <div class="flujo">
+        <h4>Salir</h4>
+        <span class="origen">AppHeader / CentralHeader → AuthProvider.salir()</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span><div class="cuerpo">botón Salir</div></div>
+          <div class="paso"><span class="n">Llama a</span><div class="cuerpo">auth.signOut()</div></div>
+          <div class="paso"><span class="n">Efecto</span><div class="cuerpo">borra localStorage</div>
+            <p class="nota">Vuelve el teclado de PIN.</p></div>
+        </div>
+        <p>
+          Sin pulsar Salir la sesión <em>persiste entre arranques</em> y se
+          refresca sola. Por eso la aplicación puede abrirse directamente en
+          Campo o en Central sin pedir nada.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= CAMPO ================= -->
+    <section id="campo">
+      <p class="rotulo">Flujos · Campo (encargado)</p>
+      <h2>Lo que hace el encargado</h2>
+      <p>
+        Campo es deliberadamente pobre en datos: el encargado <strong>no ve
+        dinero</strong>. Ni tarifas, ni saldos, ni adelantos. Sólo quién va en
+        qué furgoneta y cuántas horas ha echado.
+      </p>
+
+      <div class="flujo">
+        <h4>Cargar la pantalla de inicio</h4>
+        <span class="origen">campo/useCampo.js → recargar()</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Lee</span>
+            <div class="cuerpo">vehiculos(id, nombre, plazas)<br>trabajadores(id, nombre, ciclo)<br>partes + jornadas y temporales anidados</div></div>
+          <div class="paso"><span class="n">Vigila</span>
+            <div class="cuerpo">partes_lectura<br>jornadas_lectura<br>temporales_lectura<br>org_id = mi_org()</div></div>
+          <div class="paso"><span class="n">Nota</span>
+            <div class="cuerpo">límite 400 partes</div>
+            <p class="nota">Sin tarifa_hora en el select: el dato ni baja al móvil.</p></div>
+        </div>
+        <p>
+          La tarjeta de cada furgoneta cerrada enseña al equipo y, bajo un
+          separador, a los <strong>temporales</strong> de ese día: nombre, horas
+          y destajo, exactamente igual que cualquiera, porque para el encargado
+          son gente que fue a trabajar y no una categoría contable. Cuentan en el
+          total de horas, en el de destajo y en las plazas ocupadas —el mismo
+          número que factura la base—, pero no traen tarifa: eso sigue sin bajar
+          al móvil. Antes no salían porque la consulta ni los pedía.
+        </p>
+      </div>
+
+      <div class="flujo">
+        <h4>Enviar el parte del día</h4>
+        <span class="origen">campo/NuevoRegistroWizard.jsx → enviarParte()</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span>
+            <div class="cuerpo">fecha · furgoneta · chofer<br>equipo con horas y destajo<br>temporales</div></div>
+          <div class="paso"><span class="n">Llama a</span>
+            <div class="cuerpo">rpc enviar_parte(<br>&nbsp;&nbsp;fecha, vehiculo, chofer,<br>&nbsp;&nbsp;jornadas[], temporales[])</div></div>
+          <div class="paso"><span class="n">La base escribe</span>
+            <div class="cuerpo">partes (upsert)<br>jornadas<br>temporales<br>plazas_vehiculo<br>auditoria</div></div>
+        </div>
+        <p>
+          Es el flujo más denso de la aplicación, y todo ocurre en una sola
+          llamada y una sola transacción. La función comprueba que la fecha no
+          sea futura, que haya <strong>exactamente un chofer</strong> y
+          <strong>como mucho un encargado a bordo</strong>, que el equipo quepa en
+          las plazas de la furgoneta y que nadie vaya sin horas ni destajo. Copia
+          la tarifa de cada trabajador a su jornada, la de los temporales desde
+          <code>ajustes</code>, y congela el plus del chofer si esa persona no
+          llega al umbral. La producción de la furgoneta se calcula sola —tantas
+          plazas como gente a bordo, <strong>temporales incluidos</strong> desde
+          <code>0022</code>— salvo que Central la haya corregido a mano. El tope
+          de plazas se mide sólo contra el equipo en nómina: es un dato
+          informativo, y un eventual de más no tumba un parte.
+        </p>
+        <p>
+          <strong>Desde <code>0016</code>, un parte enviado ya no se rehace.</strong>
+          Antes, reenviarlo sustituía lo pendiente; ahora se rechaza, y por una
+          razón concreta: por ahí se perdía el trabajo de otro. Lo que queda
+          abierto es <em>acompletar</em> — rellenar un campo que siga en cero, que
+          es el caso del destajo cuyo precio se sabe días después. Sólo puede
+          hacerlo <strong>quien registró ese parte</strong>
+          (<code>partes.registrado_por</code>), y al resto la furgoneta le sigue
+          apareciendo en gris con el nombre de quien la cerró.
+        </p>
+        <p>
+          Y desde <code>0017</code> el encargado a bordo <strong>se marca a
+          mano</strong>, como el chofer, y puede no haberlo. Antes lo ponía la
+          sesión del PIN sin preguntar, lo que mezclaba dos cosas distintas:
+          quién iba de encargado en esa furgoneta y quién había enviado el parte.
+          Ahora la primera vive en <code>encargado_id</code> y la segunda en
+          <code>registrado_por</code>, que es la que manda para acompletar y la
+          que agrupa el reporte diario de Central.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= CARGA CENTRAL ================= -->
+    <section id="carga">
+      <p class="rotulo">Flujos · Central</p>
+      <h2>La carga de Central</h2>
+      <p>
+        Central no consulta por pantalla: carga <strong>once consultas en
+        paralelo</strong> y lo guarda todo en un único <code>state</code>. Cada
+        acción que escribe algo vuelve a cargarlo entero.
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr><th>Consulta</th><th>De dónde</th><th>Para qué pantalla</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>trabajadores</code></td><td>tabla · activos</td><td>Registros, Escanear, Resumen</td></tr>
+            <tr><td><code>vehiculos</code></td><td>tabla · activos</td><td>Vehículos, Resumen</td></tr>
+            <tr><td><code>v_jornadas_detalle</code></td><td>vista</td><td>Reporte, fichas, cálculos</td></tr>
+            <tr><td><code>adelantos</code></td><td>tabla</td><td>Escanear, fichas</td></tr>
+            <tr><td><code>pagos</code></td><td>tabla</td><td>Historial de las fichas</td></tr>
+            <tr><td><code>plazas_vehiculo</code></td><td>tabla</td><td>Ficha de furgoneta</td></tr>
+            <tr><td><code>temporales</code></td><td>tabla + parte anidado</td><td>Ver temporales</td></tr>
+            <tr><td><code>listas_pago</code></td><td>tabla + items anidados</td><td>Resumen</td></tr>
+            <tr><td><code>pines_activos()</code></td><td>función</td><td>Registros, PINs</td></tr>
+            <tr><td><code>ajustes</code></td><td>tabla</td><td>Tarifas de chofer y temporal</td></tr>
+            <tr><td><code>periodos_activos()</code></td><td>función</td><td>Etiquetas de período</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Todo el dinero que ves en Central lo <strong>calcula el navegador</strong>,
+        no la base: <code>lib/calculos.js</code> hace
+        <code>horas × tarifa + destajo</code> por jornada y resta los adelantos.
+        La base tiene su propia versión en las vistas
+        <code>v_saldo_trabajador</code> y <code>v_saldo_vehiculo</code>, que es
+        la que manda cuando se paga de verdad. <strong>Dos calculadoras para el
+        mismo número</strong> — hoy coinciden, y conviene que siga siendo así.
+      </p>
+    </section>
+
+    <!-- ================= REGISTROS ================= -->
+    <section id="registros">
+      <p class="rotulo">Flujos · Central</p>
+      <h2>Registros</h2>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Acción en pantalla</th><th>Puerta</th><th>Qué pasa en la base</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Añadir trabajador</td>
+              <td>tabla · <code>insert</code></td>
+              <td>El disparador <code>fijar_org()</code> pone el <code>org_id</code>; el cliente nunca lo manda.</td>
+            </tr>
+            <tr>
+              <td>Editar datos de la ficha</td>
+              <td>tabla · <code>update</code></td>
+              <td>Sólo viajan siete columnas reales; los campos calculados del formulario se descartan antes de salir.</td>
+            </tr>
+            <tr>
+              <td>Dar de baja</td>
+              <td>rpc <code>dar_baja_trabajador</code></td>
+              <td>No borra: marca <code>activo = false</code>, anula el PIN y desactiva el perfil. El histórico de pagos sobrevive.</td>
+            </tr>
+            <tr>
+              <td><strong>Hacer encargado</strong> (nuevo)</td>
+              <td>rpc <code>generar_pin</code></td>
+              <td>Crea su cuenta y su perfil la primera vez, marca <code>es_encargado</code> y devuelve el PIN en claro. Desde <code>0020</code> queda guardado y Central puede volver a leerlo cuando el encargado lo olvide, sin tener que generar otro; y desde <code>0021</code> <strong>no caduca</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Quitar encargado</strong> (nuevo)</td>
+              <td>tabla · <code>update</code></td>
+              <td><code>es_encargado = false</code> dispara <code>sincronizar_encargado()</code>, que anula el PIN y desactiva el perfil. Sin perfil activo no hay sesión posible.</td>
+            </tr>
+            <tr>
+              <td>Revocar un PIN</td>
+              <td>rpc <code>revocar_pin</code></td>
+              <td>Apaga el PIN pero <em>deja el rol</em>: sirve para dar otro, no para degradar.</td>
+            </tr>
+            <tr>
+              <td>Ver / borrar temporales</td>
+              <td>tabla · <code>select</code>, <code>delete</code></td>
+              <td>Cuelgan del parte de su día. No generan pago a su nombre —se les paga en mano—, pero desde <code>0022</code> sí ocupan plaza: borrar uno recuenta el día de esa furgoneta, porque el borrado es un <code>delete</code> directo y el recuento lo lleva un disparador.</td>
+            </tr>
+            <tr>
+              <td>Tarifa de chofer y de temporal</td>
+              <td>rpc <code>set_tarifas</code></td>
+              <td>Upsert sobre <code>ajustes</code>. Desde <code>0021</code> lleva también el umbral y el plus del chofer. Sólo se aplica a lo que se registre <em>a partir de ahora</em>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        El interruptor de encargado es nuevo y responde a lo que pediste: antes
+        sólo existía el camino de ida. Encender no es marcar una casilla —
+        <strong>lo que convierte a alguien en encargado es tener PIN</strong>,
+        porque su cuenta no tiene contraseña. Por eso el interruptor genera el
+        PIN y lo enseña una vez.
+      </p>
+      <p>
+        Comprobado de punta a punta contra la base: encender deja perfil activo
+        y PIN válido y el login funciona; apagar deja
+        <code>es_encargado = f</code>, perfil desactivado, cero PINs activos y
+        el mismo PIN ya no devuelve sesión; volver a encender lo reactiva sin
+        duplicar la cuenta.
+      </p>
+    </section>
+
+    <!-- ================= ESCANEAR ================= -->
+    <section id="escanear">
+      <p class="rotulo">Flujos · Central</p>
+      <h2>Escanear</h2>
+
+      <div class="flujo">
+        <h4>Dar un adelanto</h4>
+        <span class="origen">tabs/EscanearTab.jsx → AdelantosView</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span><div class="cuerpo">importe en €</div>
+            <p class="nota">Avisa si supera lo trabajado.</p></div>
+          <div class="paso"><span class="n">Llama a</span><div class="cuerpo">insert adelantos<br>(trabajador_id, monto)</div></div>
+          <div class="paso"><span class="n">La base</span><div class="cuerpo">check monto &gt; 0<br>fecha = hoy<br>fijar_org()</div></div>
+        </div>
+      </div>
+
+      <div class="flujo">
+        <h4>Pagar al empleado</h4>
+        <span class="origen">tabs/EscanearTab.jsx → LiquidacionView</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span><div class="cuerpo">detalle de días<br>devengado − adelantos</div></div>
+          <div class="paso"><span class="n">Llama a</span><div class="cuerpo">rpc liquidar_trabajador</div></div>
+          <div class="paso"><span class="n">La base escribe</span><div class="cuerpo">pagos (una fila)<br>jornadas.pago_id<br>adelantos.pago_id</div></div>
+        </div>
+        <p>
+          Liquidar no borra nada: sella. Marca cada jornada y cada adelanto con
+          el <code>pago_id</code> que acaba de crear, y a partir de ahí dejan de
+          contar como pendientes. Es lo que hace que el saldo vuelva a cero sin
+          perder el histórico. Para deshacerlo existe <code>anular_pago()</code>,
+          que devuelve las filas a pendiente y borra el pago.
+        </p>
+        <p>
+          <strong>Sólo liquida el rango del ciclo vigente</strong>, no todo lo
+          pendiente: el fin es el cierre que marca el candado global y el inicio se
+          ensancha hacia atrás hasta la fecha real más antigua que esa persona
+          arrastre. Si el ciclo aún no ha cerrado, la función lo rechaza en vez de
+          adelantar un pago. Ver <a href="#ciclos">Los ciclos de pago</a>.
+        </p>
+      </div>
+
+      <div class="flujo">
+        <h4>Agregar horas desde Central</h4>
+        <span class="origen">tabs/EscanearTab.jsx → AgregarHorasView</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span><div class="cuerpo">horas · destajo</div></div>
+          <div class="paso"><span class="n">Llama a</span><div class="cuerpo">rpc registrar_horas_central</div></div>
+          <div class="paso"><span class="n">La base</span><div class="cuerpo">parte sin furgoneta<br>+ jornada origen 'central'</div></div>
+        </div>
+        <p>
+          Cada día tiene un único parte «de oficina» (sin furgoneta) donde caen
+          estas horas, garantizado por un índice único. Si la jornada ya estaba
+          liquidada, la función se niega en vez de pisarla.
+        </p>
+        <p>
+          <strong>Desde <code>0019</code> esta puerta suma, no sustituye.</strong>
+          Si esa persona ya tiene jornada ese día —la fichara campo o la
+          oficina—, lo que Central añade va a <code>horas_central</code> y
+          <code>destajo_central</code>, aparte y sin tocar lo fichado, que es lo
+          que permite enseñarlo como <strong>«10+2»</strong>. Sigue habiendo una
+          jornada por persona y día. Corregir un error es otra cosa y tiene su
+          sitio: el lápiz del reporte diario.
+        </p>
+        <p>
+          La pantalla consulta <code>estado_jornada()</code> al elegir la fecha,
+          <em>antes</em> de dejar rellenar nada, y según lo que haya enseña alta
+          normal, «ya tiene 8 h · €0» con campos de añadir, o bloqueada si está
+          pagada. Un día pasado avisa y pide confirmación aparte, y la base
+          rechaza cualquier fecha de hace más de treinta días.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= REPORTE ================= -->
+    <section id="reporte">
+      <p class="rotulo">Flujos · Central</p>
+      <h2>Reporte diario</h2>
+      <p>
+        Es la única pantalla que <strong>escribe sobre jornadas ya creadas</strong>:
+        corrige horas y destajo (<code>update jornadas</code>, tabla directa con
+        la política <code>jornadas_admin</code>) o las borra por selección.
+        Un disparador impide tocar lo que ya lleva <code>pago_id</code>.
+      </p>
+      <p>
+        El borrado dejó de ser un <code>delete</code> desde el navegador en
+        <code>0019</code>: ahora pasa por <code>borrar_jornadas()</code>, que
+        decide sola. <strong>Sin pagar</strong> borra de verdad;
+        <strong>pagada</strong> la marca <code>oculta</code> — la fila se queda
+        respaldando su pago y desaparece de todas las pantallas, porque
+        <code>v_jornadas_detalle</code> filtra por esa columna. En los dos casos
+        <strong>recuenta el día de la furgoneta</strong>: si iban ocho y quitas
+        dos, ese día pasa a facturar seis plazas; si no queda nadie, el día
+        desaparece. Antes se quedaba intacto y la furgoneta seguía cobrando por
+        gente que ya no estaba. Desde <code>0022</code> el recuento incluye a los
+        temporales del parte, que si no se iban con el borrado sin haberlos
+        tocado.
+      </p>
+      <p>
+        La tabla de cada furgoneta enseña cuatro columnas: persona, horas,
+        destajo y <strong>total</strong>. El total sale de
+        <code>importeJornada()</code>, la función de <code>lib/calculos.js</code>
+        que es gemela de <code>v_jornadas_detalle.total</code> en SQL —
+        <code>scripts/test-calculos.mjs</code> compara las dos en cada prueba,
+        para que la pantalla no pueda decir un número mientras el pago hace otro.
+        Lo que Central añadió encima de lo fichado aparece pegado a la cifra
+        (<code>10+2h</code>, en verde), y el plus por conducir, que no es ni hora
+        ni destajo, se explica en el título del total. Mientras se edita una fila
+        el total se queda con <strong>lo guardado</strong>: se refresca al
+        confirmar, no mientras se teclea.
+      </p>
+      <p>
+        Debajo del equipo van los <strong>temporales</strong> de esa furgoneta y
+        ese día, en la misma rejilla, así que sus cifras caen bajo las mismas
+        columnas. Se enseña lo que tenga: el que trabajó a horas no muestra
+        destajo y al revés — la celda se queda vacía en vez de poner un cero. El
+        importe es <em>sus</em> horas por <em>su</em> tarifa más su destajo, y es
+        lo que hay que darle en mano. Antes esa columna pintaba sólo el destajo,
+        así que un eventual a jornal salía a €0,00.
+      </p>
+    </section>
+
+    <!-- ================= RESUMEN ================= -->
+    <section id="resumen">
+      <p class="rotulo">Flujos · Central</p>
+      <h2>Resumen</h2>
+
+      <div class="flujo">
+        <h4>Los totales de arriba</h4>
+        <span class="origen">tabs/ResumenTab.jsx</span>
+        <p>
+          Cero llamadas a la base. Se calculan en el navegador recorriendo el
+          <code>state</code> que ya estaba cargado.
+        </p>
+      </div>
+
+      <div class="flujo">
+        <h4>Exportar a Excel · Exportar planilla</h4>
+        <span class="origen">lib/csv.js · lib/planilla.js</span>
+        <p>
+          También sin base: uno arma un CSV con BOM, el otro construye el
+          documento de la planilla y lo manda a imprimir en su propia ventana.
+        </p>
+      </div>
+
+      <div class="flujo">
+        <h4>Generar la lista de pago</h4>
+        <span class="origen">tabs/ResumenTab.jsx → ListasPago</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span>
+            <div class="cuerpo">marcas a quién pagas<br>+ nombre de quien reparte</div></div>
+          <div class="paso"><span class="n">Llama a</span>
+            <div class="cuerpo">rpc generar_lista(<br>&nbsp;&nbsp;tipo, ciclo,<br>&nbsp;&nbsp;encargado, ids[])</div></div>
+          <div class="paso"><span class="n">La base escribe</span>
+            <div class="cuerpo">listas_pago<br>+ liquidar_* por cada uno<br>+ listas_pago_items<br>+ auditoria</div></div>
+        </div>
+        <p>
+          Una lista es un pago en bloque: por cada persona llama a la misma
+          función de liquidar que usa Escanear, y guarda el importe que salió.
+          Quien no tenga nada pendiente <em>se cae de la lista</em> en vez de
+          entrar con cero. <code>cancelar_lista()</code> deshace el bloque
+          entero y devuelve todo a pendiente.
+        </p>
+        <p>
+          <strong>Sólo existe en el ciclo quincenal.</strong> La lista sirve para
+          repartir efectivo en mano a través de un tercero, y ésa es una práctica
+          quincenal; a los mensuales se les paga desde Escanear, uno a uno. El
+          límite ya no es sólo de pantalla: desde <code>0012</code>,
+          <code>generar_lista()</code> rechaza cualquier ciclo que no sea el
+          quincenal. Para habilitar el mensual habría que quitar esa comprobación
+          <em>además</em> de la condición de la tarjeta.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= VEHICULOS ================= -->
+    <section id="vehiculos">
+      <p class="rotulo">Flujos · Central</p>
+      <h2>Vehículos</h2>
+      <p>
+        La furgoneta funciona igual que un trabajador, cambiando qué es
+        «trabajar»: en vez de horas, <strong>plazas transportadas</strong>. Una
+        fila de <code>plazas_vehiculo</code> por día, y el importe es
+        <code>plazas × tarifa aplicada</code>.
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Acción</th><th>Puerta</th><th>Nota</th></tr></thead>
+          <tbody>
+            <tr><td>Alta y edición</td><td>tabla</td><td>Cinco columnas; <code>org_id</code> lo pone el disparador.</td></tr>
+            <tr><td>Baja</td><td>rpc <code>dar_baja_vehiculo</code></td><td><code>activo = false</code>, no se borra.</td></tr>
+            <tr><td>Adelanto o reparación</td><td>tabla <code>adelantos</code></td><td>Misma tabla que las personas, con <code>vehiculo_id</code> en vez de <code>trabajador_id</code>.</td></tr>
+            <tr><td>Corregir plazas de un día</td><td>rpc <code>editar_plazas_dia</code></td><td>Marca <code>editada_manual</code>: a partir de ahí un parte reenviado ya no la pisa.</td></tr>
+            <tr><td>Pagar la furgoneta</td><td>rpc <code>liquidar_vehiculo</code></td><td>Siempre ciclo quincenal.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= JUAN ================= -->
+    <section id="juan">
+      <p class="rotulo">La duda que abrió todo esto</p>
+      <h2>Por qué sólo salía Juan Pérez</h2>
+      <p class="cita">
+        «Al intentar generar listas de empleados para pagos quincenales veo que
+        aparece Juan Pérez y no aparecen los demás de la tabla.»
+      </p>
+      <p>
+        La base y el front están bien enlazados: lo que viste es el filtro
+        haciendo su trabajo sobre unos datos de prueba muy desequilibrados. La
+        lista sólo admite a quien cumple <strong>las dos condiciones a la vez</strong>
+        — estar en el ciclo elegido y tener saldo pendiente.
+      </p>
+      <div class="prueba">select payment_period, count(*) from trabajadores where activo group by 1;
+
+ payment_period | count
+----------------+-------
+ <b>quincenal      |     1</b>
+ mensual        |    20</div>
+      <p>
+        Juan Pérez es <strong>el único quincenal de los veintiuno</strong>. Los
+        otros ocho con saldo son todos mensuales, y el importe que enseña
+        coincide al céntimo con <code>v_saldo_trabajador</code> en la base.
+      </p>
+      <p>
+        Llegué a pensar que la tarjeta de generar lista <em>debía</em> aparecer
+        también en el ciclo mensual, y la habilité. Era un error mío: la lista de
+        pago existe para repartir efectivo en mano a través de un tercero, y eso
+        <strong>sólo se hace en el ciclo quincenal</strong>. Revertido. A los
+        mensuales se les paga desde Escanear, uno a uno.
+      </p>
+      <p>
+        Lo que sí quedó de aquello: al cambiar a Mensual la tarjeta desaparecía
+        sin decir por qué, que es justo lo que llevaba a esa confusión. Ahora hay
+        una línea que lo explica, igual que la que ya existía para las furgonetas.
+      </p>
+    </section>
+
+    <!-- ================= CICLOS ================= -->
+    <section id="ciclos">
+      <p class="rotulo">La pieza nueva</p>
+      <h2>Los ciclos de pago</h2>
+      <p>
+        Hasta ahora no existían. <code>liquidar_trabajador()</code> barría
+        <em>todo</em> lo que tuviera <code>pago_id is null</code>, sin filtro de
+        fecha, y estampaba como etiqueta el período natural del día en que se
+        pulsaba el botón. El importe salía bien de casualidad —barrer todo incluye
+        el arrastre—, pero el rango impreso en la planilla mentía siempre que
+        hubiera días atrasados. Y nada impedía que una persona cobrase el ciclo
+        nuevo mientras otra seguía debiendo el viejo.
+      </p>
+
+      <h3>Cómo caen los bloques</h3>
+      <p>
+        El quincenal paga <strong>siempre catorce días</strong>. La base es el
+        1-14; a partir de ahí la cadena rueda, y los límites dejan de caer en días
+        fijos del calendario. Ese desplazamiento <em>es</em> el arrastre.
+      </p>
+      <div class="cadena">
+        <div class="paso"><span class="n">Bloque A</span>
+          <div class="cuerpo">1 – 14 sep<br>se paga el 15</div></div>
+        <div class="paso"><span class="n">Bloque B</span>
+          <div class="cuerpo">15 – 28 sep<br>se paga el 29</div></div>
+        <div class="paso"><span class="n">Bloque C</span>
+          <div class="cuerpo">29 sep – 12 oct<br>se paga el 13</div></div>
+        <div class="paso"><span class="n">Bloque D</span>
+          <div class="cuerpo">13 – 26 oct<br>se paga el 27</div></div>
+      </div>
+      <p>
+        La cadena no necesitó columna propia para saber dónde empieza: la define
+        el puntero del candado, que sólo avanza de bloque en bloque. Una
+        organización nueva arranca sobre la base natural —el 1 o el 15— y rueda
+        desde ahí.
+      </p>
+      <p>
+        El mensual sigue anclado al mes, y desde <code>0018</code> es el
+        <strong>mes natural completo</strong>: un mes de 31 acumula del 1 al 31,
+        uno de 30 del 1 al 30, febrero del 1 al 28. Se paga el <strong>día 1 del
+        mes siguiente</strong>. Ningún día arrastra: cada uno cae en su propio
+        mes. En los dos ciclos, el día de pago queda fuera del bloque por
+        construcción —<code>hoy &gt; periodo_fin</code>—, así que no hace falta
+        ningún recorte extra.
+      </p>
+
+      <h3>El candado global</h3>
+      <p>
+        Un solo ciclo abierto a la vez <strong>para toda la nómina de ese tipo de
+        pago</strong>. No es una tabla de ciclos, son dos punteros en
+        <code>ajustes</code> que guardan el inicio del último ciclo confirmado; el
+        vigente es el siguiente. Eso da gratis las tres reglas: uno a la vez, en
+        orden, y sin saltarse ninguno.
+      </p>
+      <div class="flujo">
+        <h4>Confirmar el ciclo cerrado</h4>
+        <span class="origen">tabs/ResumenTab.jsx → rpc confirmar_ciclo</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span>
+            <div class="cuerpo">el botón sale sólo<br>cuando el ciclo ya cerró</div></div>
+          <div class="paso"><span class="n">La base comprueba</span>
+            <div class="cuerpo">que no quede nadie<br>de ese tipo sin liquidar<br>(furgonetas incluidas)</div></div>
+          <div class="paso"><span class="n">Y escribe</span>
+            <div class="cuerpo">ajustes.ultimo_ciclo_*<br>+ auditoria</div></div>
+        </div>
+        <p>
+          Llegar a saldo cero <em>no</em> hace avanzar el ciclo: hace falta que
+          alguien lo confirme. Sin este botón el candado se quedaría atascado en el
+          primer ciclo para siempre, así que no es una comodidad, es una pieza.
+        </p>
+      </div>
+
+      <h3>El rango que se liquida de verdad</h3>
+      <p>
+        El fin del rango es el cierre del ciclo vigente, igual para todos. El
+        inicio se calcula por persona: si arrastra algo más antiguo —porque el
+        candado la dejó atrás, o por la cola de fin de mes— el rango se ensancha
+        hacia atrás hasta esa fecha real.
+      </p>
+      <div class="cadena">
+        <div class="paso"><span class="n">Antes</span>
+          <div class="cuerpo">periodo_inicio(current_date)<br><span class="nota">la etiqueta del día en que se pulsa</span></div></div>
+        <div class="paso"><span class="n">Ahora</span>
+          <div class="cuerpo">least(inicio_ciclo,<br>&nbsp;&nbsp;min(fecha pendiente))<br><span class="nota">lo que de verdad se cobra</span></div></div>
+        <div class="paso"><span class="n">Y en el papel</span>
+          <div class="cuerpo">la planilla imprime<br>ese mismo rango</div></div>
+      </div>
+      <p>
+        El navegador hace el mismo corte para la vista previa:
+        <code>calculos.js</code> descarta lo posterior al cierre del ciclo de esa
+        persona, así que el total en pantalla y el que calcula el servidor
+        coinciden.
+      </p>
+
+      <h3>El día se cierra a medianoche</h3>
+      <p>
+        Este no venía de ningún documento. El encargado abría el asistente a las
+        23:50 y enviaba a las 00:10: la fecha se fijaba al abrir, así que el parte
+        se escribía con la de <em>ayer</em>, y <code>enviar_parte</code> hace
+        <code>on conflict do update</code> más un <code>delete</code> de lo no
+        liquidado — o sea que machacaba el parte de ayer con la gente de hoy.
+      </p>
+      <p>
+        Además <code>hoy()</code> iba en UTC (<code>toISOString()</code>), así que
+        en España devolvía la fecha del día anterior entre medianoche y las 01:00 o
+        02:00. Todos los días, sin que nadie dejara nada abierto.
+      </p>
+      <p>
+        No hay proceso nocturno: «cerrado» es la comparación <code>fecha &lt;
+        hoy_local()</code>, evaluada en el momento. Un cron podría no ejecutarse;
+        una comparación de fechas siempre es verdad. Un parte ya enviado de un día
+        anterior no se reescribe desde campo — crear el de ayer que se olvidó sigue
+        permitido, y Central conserva la vía para corregir.
+      </p>
+
+      <h3>Tres cosas más que entraron con esto</h3>
+      <ul class="lista">
+        <li>
+          <strong>La baja liquida.</strong> Antes sólo ponía <code>activo =
+          false</code>, y como <code>v_saldo_*</code> filtra por <code>activo</code>
+          y el front carga con <code>.eq("activo", true)</code>, lo que se le
+          debiera desaparecía de todas las pantallas sin haberse pagado. Ahora
+          liquida todo lo pendiente antes de desactivar. La entidad se conserva
+          marcada como baja: los recibos son lo único que acredita lo que se pagó.
+        </li>
+        <li>
+          <strong>Conducir da un plus, ya no toca la tarifa.</strong> La regla
+          original sustituía la tarifa de la persona por la de chofer, así que
+          quien cobrase más perdía dinero por conducir. <code>0011</code> lo
+          convirtió en un suelo, y <code>0019</code> cambió la forma entera: la
+          tarifa no se toca nunca y quien cobre <strong>menos de 7,00 €/h</strong>
+          se lleva <strong>6,00 € fijos</strong> ese día. Los dos números viven en
+          <code>ajustes</code> (<code>umbral_chofer</code>,
+          <code>plus_chofer</code>) y el plus se congela en la jornada, igual que
+          la tarifa: cambiarlos mañana no reescribe lo de ayer. Desde
+          <code>0021</code> los dos <strong>se tocan desde Central</strong>:
+          <code>set_tarifas()</code> los admite, que hasta entonces 0019 los había
+          sembrado sin que ninguna pantalla pudiera cambiarlos.
+        </li>
+        <li>
+          <strong>El cambio de periodicidad espera al pago.</strong> Cambiar de
+          quincenal a mensual a mitad de ciclo cambia a qué bloque pertenece el
+          trabajo ya registrado. Queda en
+          <code>trabajadores.payment_period_pendiente</code> y lo aplica
+          <code>liquidar_trabajador()</code>. Es un trigger, no una comprobación de
+          pantalla, así que da igual por dónde entre el UPDATE.
+        </li>
+      </ul>
+    </section>
+
+    <!-- ================= HUECOS ================= -->
+    <!-- ================= PANICO ================= -->
+    <section id="panico">
+      <p class="rotulo">La otra pieza nueva</p>
+      <h2>El corte de emergencia</h2>
+      <p>
+        Un botón en Configuración, con contraseña, que desconecta la aplicación
+        de la base al instante y para todo el mundo. Para el momento en que
+        alguien está sacando datos y hay que cortar sin esperar a nadie.
+      </p>
+
+      <h3>Por qué no es una bandera</h3>
+      <p>
+        Es la misma idea que abre este documento: la clave <code>anon</code>
+        viaja dentro del JavaScript que descarga cualquiera. Una bandera en una
+        tabla, o en el navegador, <strong>no corta nada</strong> — quien tenga
+        sesión sigue llamando a PostgREST con <code>curl</code> y leyéndolo todo.
+        Lo único que cierra la puerta es quitarle el permiso a los roles dentro
+        de Postgres.
+      </p>
+      <div class="prueba">revoke all     on all tables/sequences/functions in schema public
+               from anon, authenticated
+revoke usage   on schema public                from anon, authenticated
+revoke usage   on schema public                from <b>public</b>
+revoke execute on all functions in schema public from <b>public</b></div>
+      <p>
+        Las dos últimas líneas son las que de verdad importan, y costaron dos
+        intentos: Postgres concede <code>USAGE</code> sobre el esquema
+        <code>public</code> y <code>EXECUTE</code> sobre las funciones al
+        pseudo-rol <strong><code>PUBLIC</code></strong> por defecto. Quitárselo
+        sólo a <code>anon</code> y <code>authenticated</code> no les quitaba
+        nada: lo seguían teniendo por herencia. La primera versión de la prueba
+        pasó y el corte no cortaba.
+      </p>
+      <p>
+        Queda tan cerrado que la aplicación ni siquiera recibe «sin permiso»:
+        sin <code>USAGE</code> del esquema, las tablas no se resuelven y
+        PostgREST contesta <em>no existe</em>. Mejor así — no confirma qué hay
+        detrás.
+      </p>
+
+      <div class="flujo">
+        <h4>Cortar</h4>
+        <span class="origen">tabs/ConfigTab.jsx → rpc activar_panico</span>
+        <div class="cadena">
+          <div class="paso"><span class="n">Pantalla</span>
+            <div class="cuerpo">contraseña de emergencia</div></div>
+          <div class="paso"><span class="n">La base comprueba</span>
+            <div class="cuerpo">es_admin()<br>bcrypt contra ajustes.panico_hash</div></div>
+          <div class="paso"><span class="n">Y hace</span>
+            <div class="cuerpo">auditoria (primero)<br>+ los revoke de arriba</div>
+            <p class="nota">service_role y postgres intactos: son la vía de vuelta.</p></div>
+        </div>
+        <p>
+          El rastro se escribe <em>antes</em> de cortar. Después, cualquier
+          pantalla que tuviera la aplicación abierta empieza a recibir errores;
+          <code>lib/panico.js</code> los reconoce y deja sólo el logo, sin
+          explicar nada — si quien ha llegado ahí no tenía permiso, tampoco
+          necesita saber qué ha pasado.
+        </p>
+      </div>
+
+      <h3>La sonda, y el error que costó una tarde</h3>
+      <p>
+        Para saber si el corte está puesto <em>antes</em> de que nadie entre, la
+        aplicación lanza una consulta suelta al arrancar. La primera versión leía
+        <code>organizaciones</code>, y eso estaba mal por una razón que este
+        mismo documento explica tres secciones más arriba: <strong><code>anon</code>
+        nunca ha tenido permiso sobre las tablas</strong> — los
+        <code>grant</code> de <code>0007</code> son para
+        <code>authenticated</code>.
+      </p>
+      <div class="prueba">grant select, insert, update, delete on all tables in schema public
+  to <i>authenticated</i>;          <b>← anon no está en esta línea, y nunca lo estuvo</b></div>
+      <p>
+        Así que la sonda devolvía <code>42501</code> a cualquiera que no hubiera
+        entrado todavía, hubiera corte o no: <strong>la pantalla de login se
+        quedaba en el logo con la base intacta</strong>, y restablecer los
+        permisos no arreglaba nada porque no era eso lo que estaba roto.
+      </p>
+      <p>
+        Ahora sondea con <code>hoy_local()</code>: no toca ninguna tabla y es de
+        lo poco que <code>anon</code> puede llamar sin sesión. Y el estado es
+        reversible en los dos sentidos — la sonda lo pone y lo quita, así que en
+        cuanto vuelven los permisos la aplicación se recupera sola al recargar.
+        Un error de permisos suelto ya no tumba la pantalla por su cuenta:
+        levanta la sospecha y se confirma contra la sonda.
+      </p>
+      <p>
+        La regla queda escrita en <code>tests/api-front.sql</code>, que falla si
+        alguien le da tablas a <code>anon</code> o le quita
+        <code>hoy_local()</code>, y en una fila de
+        <code>comprobar-migraciones.sql</code>.
+      </p>
+
+      <h3>Volver a abrir</h3>
+      <p>
+        <strong>No se puede desde la aplicación</strong>, y es deliberado: si el
+        botón se pudiera deshacer desde dentro, quien hubiera entrado podría
+        deshacerlo también. Hace falta el SQL Editor de Supabase y
+        <code>BACKEND/scripts/restablecer-acceso.sql</code>, que devuelve los
+        permisos y vuelve a cerrar las tres funciones que no deben estar
+        abiertas (<code>verificar_pin</code> y las dos del pánico) — porque el
+        <code>grant</code> masivo se las habría devuelto a todo el mundo.
+      </p>
+      <p>
+        La contraseña se guarda con el mismo bcrypt que los PINes y se cambia
+        desde la misma tarjeta. Arranca en <code>another_brick</code>. No es un
+        secreto criptográfico: sirve para que nadie corte el acceso de un clic
+        accidental o con una sesión robada.
+      </p>
+    </section>
+
+    <section id="huecos">
+      <p class="rotulo">Auditoría</p>
+      <h2>Los huecos</h2>
+      <p>
+        Los tres primeros los cerré porque eran fugas de datos o corrupción
+        silenciosa, y las migraciones que los tapan <strong>ya están aplicadas en
+        Supabase</strong>. El de liquidar sin período se cerró después, con el
+        modelo de ciclos, y arrastró consigo otros cinco que salieron al
+        construirlo. <strong>Del PIN sigues decidiendo tú</strong>: es el único
+        que queda abierto, y sigue abierto porque cambia cómo entra la gente
+        todos los días, no porque falte código.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr><th>Hueco</th><th>Gravedad</th><th>Dónde</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>La clave pública podía comprobar PINs sin pasar por la Edge Function</td>
+              <td class="grave">Grave</td>
+              <td><code>0007_grants.sql</code></td>
+              <td><span class="estado cerrado">Cerrado · 0010</span></td>
+            </tr>
+            <tr>
+              <td>Las tres vistas se saltaban RLS y filtraban otras organizaciones</td>
+              <td class="grave">Grave</td>
+              <td><code>0003_vistas.sql</code></td>
+              <td><span class="estado cerrado">Cerrado · 0009</span></td>
+            </tr>
+            <tr>
+              <td>Se podía reescribir o borrar lo ya pagado</td>
+              <td class="medio">Medio</td>
+              <td><code>0006_rls.sql</code></td>
+              <td><span class="estado cerrado">Cerrado · 0009</span></td>
+            </tr>
+            <tr>
+              <td>El PIN son cuatro dígitos: 9 000 combinaciones</td>
+              <td class="medio">Medio</td>
+              <td><code>generar_pin()</code></td>
+              <td><span class="estado abierto">Abierto · decides tú</span></td>
+            </tr>
+            <tr>
+              <td>Liquidar barre todo lo pendiente, no sólo el período que estampa</td>
+              <td class="leve">Leve</td>
+              <td><code>liquidar_trabajador()</code></td>
+              <td><span class="estado cerrado">Cerrado · 0012</span></td>
+            </tr>
+            <tr>
+              <td>Dar de baja escondía la deuda pendiente en vez de pagarla</td>
+              <td class="grave">Grave</td>
+              <td><code>dar_baja_trabajador()</code></td>
+              <td><span class="estado cerrado">Cerrado · 0012</span></td>
+            </tr>
+            <tr>
+              <td>Conducir bajaba la tarifa a quien cobrase más que el chofer</td>
+              <td class="medio">Medio</td>
+              <td><code>enviar_parte()</code></td>
+              <td><span class="estado cerrado">Cerrado · 0011</span></td>
+            </tr>
+            <tr>
+              <td>El parte cruzaba la medianoche y machacaba el del día anterior</td>
+              <td class="medio">Medio</td>
+              <td><code>lib/format.js</code> · <code>enviar_parte()</code></td>
+              <td><span class="estado cerrado">Cerrado · 0011</span></td>
+            </tr>
+            <tr>
+              <td>Un neto negativo marca todo como pagado y borra la deuda</td>
+              <td class="medio">Medio</td>
+              <td><code>liquidar_trabajador()</code></td>
+              <td><span class="estado cerrado">Cerrado · 0013</span></td>
+            </tr>
+            <tr>
+              <td><code>adelantos.fecha</code> no es editable desde ninguna pantalla</td>
+              <td class="leve">Leve</td>
+              <td><code>FichaTrabajador.jsx</code></td>
+              <td><span class="estado cerrado">Cerrado · front</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>1. La clave pública podía comprobar PINs
+          <span class="estado cerrado">Cerrado · 0010</span></h4>
+        <p>
+          Todo el login de Campo se apoya en que el PIN sólo lo comprueba la
+          Edge Function con la clave de servicio. Pero
+          <code>0007_grants.sql</code> daba <code>execute</code> sobre
+          <em>todas</em> las funciones a <code>anon</code>, y ahí estaba
+          <code>verificar_pin()</code>. Con la clave anon —la que va dentro del
+          JavaScript que descarga cualquiera— se podía llamar directamente:
+        </p>
+        <div class="prueba">POST /rest/v1/rpc/verificar_pin  {"p_pin":"0001","p_huella":"<b>la-que-yo-diga</b>"}
+
+intento 1 -> HTTP 200   intento 5 -> HTTP 200
+intento 2 -> HTTP 200   intento 6 -> HTTP 200
+intento 3 -> HTTP 200   intento 7 -> HTTP 200
+intento 4 -> HTTP 200   intento 8 -> HTTP 200</div>
+        <p>
+          Y como <strong>la huella la manda quien llama</strong>, el freno de
+          cinco intentos no frenaba: cambiándola en cada intento se recorren los
+          9 000 PINes sin tropezar una sola vez con el límite. Ahora la función
+          es sólo para <code>service_role</code>: con clave anon devuelve 401,
+          con un usuario logueado 403, y la Edge Function sigue igual.
+        </p>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>2. Las vistas se saltaban RLS
+          <span class="estado cerrado">Cerrado · 0009</span></h4>
+        <p>
+          <code>v_jornadas_detalle</code>, <code>v_saldo_trabajador</code> y
+          <code>v_saldo_vehiculo</code> se crearon sin
+          <code>security_invoker</code>. En Postgres eso significa que la vista
+          consulta con los permisos de <em>su dueño</em>, no con los de quien
+          pregunta — o sea que las políticas de las tablas de debajo ni se
+          evaluaban. Monté una segunda organización en local para medirlo:
+        </p>
+        <div class="prueba">un encargado de Estajos preguntando, con dos organizaciones en la base:
+
+  jornadas (tabla, con RLS)  ->  10 filas
+  v_jornadas_detalle         ->  <b>11 filas</b>   ← una es de la otra organización
+  v_saldo_trabajador         ->  <b>22 filas</b>   ← incluido un neto de 792,00 € ajeno
+
+tras el arreglo:
+
+  jornadas (tabla, con RLS)  ->  10 filas
+  v_jornadas_detalle         ->  <i>10 filas</i>
+  filas de la org rival      ->  <i>0</i></div>
+        <p>
+          Se filtraban importes devengados, netos, tarifas hora e identificadores
+          de otras organizaciones. Los nombres no, porque
+          <code>trabajadores</code> sí tenía su política. Las funciones que usan
+          estas vistas para pagar siguen funcionando igual.
+        </p>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>3. Se podía reescribir lo ya pagado
+          <span class="estado cerrado">Cerrado · 0009</span></h4>
+        <p>
+          Las políticas de <code>jornadas</code> y <code>adelantos</code> son
+          <code>for all</code> sin mirar <code>pago_id</code>. Un administrador
+          podía cambiar las horas de una jornada ya liquidada, y el importe de
+          <code>pagos</code> no se recalcula:
+        </p>
+        <div class="prueba">antes:   jornada 8 h  ·  pago 80,00 €
+update jornadas set horas = 3 where pago_id is not null;   -> UPDATE 1
+después: jornada <b>3 h</b>  ·  pago <b>80,00 €</b>   ← el pago dice una cosa y su detalle otra</div>
+        <p>
+          Ahora un disparador bloquea modificar o borrar cualquier fila con
+          <code>pago_id</code>, en <code>jornadas</code>, <code>adelantos</code>
+          y <code>plazas_vehiculo</code>. Lo pendiente se sigue tocando igual que
+          siempre, y para deshacer un pago está el camino bueno:
+          <code>anular_pago()</code> o <code>cancelar_lista()</code>.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- ================= PENDIENTE ================= -->
+    <section id="pendiente">
+      <p class="rotulo">Auditoría · tu decisión</p>
+      <h2>Lo que dejo abierto</h2>
+
+      <div class="hueco">
+        <h4>PIN de cuatro dígitos
+          <span class="estado abierto">Abierto</span></h4>
+        <p>
+          Nueve mil combinaciones. Cerrado el hueco de la clave anon, el único
+          camino que queda es la Edge Function con su freno de cinco intentos
+          por IP, que ya es una defensa razonable. Pero seis dígitos son un
+          millón de combinaciones por el mismo esfuerzo.
+        </p>
+        <p>
+          <strong>Por qué no lo hice:</strong> toca <code>generar_pin()</code>
+          <em>y</em> el teclado de Campo, que tiene los cuatro puntos y el
+          <code>pin.length !== 4</code> escritos a mano. Es un cambio de cómo
+          entra la gente todos los días, no sólo de código. Si lo quieres, es
+          una sesión.
+        </p>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>Liquidar barre todo lo pendiente
+          <span class="estado cerrado">Cerrado · 0012</span></h4>
+        <p>
+          Esto era la pregunta abierta del repaso anterior y ya tiene respuesta y
+          código. <code>liquidar_*</code> liquida ahora dentro del rango del ciclo
+          vigente, con el inicio ensanchado hacia atrás hasta la fecha real más
+          antigua que esa persona tenga pendiente, así que la etiqueta del pago
+          dice lo que de verdad se cobró. Los detalles están arriba, en
+          <a href="#ciclos">Los ciclos de pago</a>
+    <a href="#panico">El corte de emergencia</a>.
+        </p>
+        <p>
+          Lo que sí sigue sin existir es la pantalla que apuntaba al final:
+          <strong>no hay ninguna vista que desglose la deuda por período</strong>.
+          El arrastre queda dentro de los totales generales, sin decir de qué ciclo
+          viene cada día atrasado. El dinero no se pierde —el rango lo recoge
+          entero— pero si alguien pregunta «¿qué se le quedó a deber de la quincena
+          de marzo?», hoy no hay dónde mirarlo. El propio
+          <em>como funciona.md</em> lo reconoce como su hueco conocido.
+        </p>
+      </div>
+
+      <div class="hueco">
+        <h4>Un neto negativo borraba la deuda
+          <span class="estado cerrado">Cerrado · 0013</span></h4>
+        <p>
+          Si los adelantos de alguien superaban lo devengado en el rango,
+          <code>liquidar_trabajador()</code> escribía un <code>neto</code>
+          negativo y marcaba <em>todo</em> como pagado: lo que sobraba de
+          adelanto desaparecía.
+        </p>
+        <p>
+          Ahora el pago queda en cero —no se entrega nada— y el sobrante vuelve
+          como <strong>adelanto vivo del ciclo siguiente</strong>, con su
+          concepto diciendo de dónde viene. Es como funciona una nómina de
+          verdad: el saldo a favor de la empresa se arrastra, no se perdona. Ni
+          bloquea el pago ni deadlockea el cierre del ciclo, que eran las dos
+          salidas malas.
+        </p>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>La fecha de un adelanto no se podía elegir
+          <span class="estado cerrado">Cerrado · front</span></h4>
+        <p>
+          <code>adelantos.fecha</code> tomaba <code>current_date</code> y ninguna
+          pantalla ofrecía cambiarla. Antes daba igual, porque se barría todo sin
+          mirar fechas; con el rango del ciclo pasó a importar. Ahora las dos
+          pantallas de adelanto —la del trabajador y la de la furgoneta— llevan
+          selector de fecha, con tope en hoy.
+        </p>
+      </div>
+
+      <h3>Y hay un tercer sitio donde mirar</h3>
+      <p>
+        <em>Explicacion del diseño.md</em> describe una versión anterior del
+        programa, pero varias de sus reglas siguen siendo lo que queréis: la
+        secuencia temporal, el manejo de los ciclos de pago y el criterio de
+        copiar los precios en vez de referenciarlos. El repaso completo —qué de
+        ahí se cumple, qué no y qué merece construirse— está en
+        <strong>Diseño contra código</strong>, el documento hermano de éste.
+      </p>
+
+      <h3>Y tres cosas menores, para que las tengas apuntadas</h3>
+      <ul class="lista">
+        <li>
+          <strong>Los temporales se quedan.</strong> La pantalla prometía un
+          borrado nocturno que no existía; <code>0013</code> lo construyó de
+          verdad con <code>pg_cron</code>, y <code>0019</code> lo retiró a
+          petición: ahora duran lo mismo que todo lo demás, hasta la purga de los
+          60 días. Central los revisa desde Registros, con filtro por día y
+          totales, y los ve también en el reporte diario con lo que hay que
+          darles. Lo que ya no son es gratis para la furgoneta: desde
+          <code>0022</code> cada uno ocupa su plaza y se paga como cualquier otro
+          asiento.
+        </li>
+        <li>
+          <strong><code>ajustes.dia_corte_mensual</code> no lo usa nadie.</strong>
+          La columna existe con valor 1, pero <code>periodo_inicio()</code> y
+          <code>periodo_fin()</code> tienen el día 1 escrito a mano. Si algún día
+          queréis cortar el mes en otro día, hoy ese ajuste no serviría.
+        </li>
+        <li>
+          <strong>Dos columnas que nunca se rellenan.</strong>
+          <code>adelantos.creado_por</code> se queda siempre en nulo, y el estado
+          <code>'abierta'</code> de las listas no lo alcanza ninguna lista, porque
+          <code>generar_lista()</code> pasa directamente a <code>'pagada'</code>.
+          No rompen nada; sobran.
+        </li>
+      </ul>
+
+    </section>
+
+    <!-- ================= PRODUCCIÓN ================= -->
+    <section id="produccion">
+      <p class="rotulo">Estado</p>
+      <h2>Puesta en producción</h2>
+      <p>
+        Son veintidós, y las veintidós se aplican de una pasada sobre un Postgres
+        limpio en cada prueba: <code>BACKEND/scripts/db-test.sh</code> levanta un
+        contenedor, las pasa en orden, ejecuta el comprobador y las cuatro
+        baterías de <code>BACKEND/tests/</code>. Lo que se pega en Supabase no se
+        escribe a mano: <code>DESPLIEGUE/generar.sh</code> concatena las
+        migraciones en <code>estajos-pendiente.sql</code> —de <code>0015</code> en
+        adelante, que es el lote que se está moviendo— y el propio
+        <code>db-test.sh</code> se niega a dar por buena una tanda si ese paquete
+        se quedó desfasado respecto a las migraciones. De <code>0007</code> en
+        adelante todas son re-aplicables, así que volver a pasar el lote entero es
+        seguro, y es lo que hay que hacer para recoger correcciones posteriores a
+        la primera vez.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr><th>Migración</th><th>Qué cierra</th><th>Repetible</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>0008</code></td>
+              <td>Tarifas que no se guardaban · el freno del PIN que no se soltaba</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0009</code></td>
+              <td>Vistas que se saltaban RLS · lo pagado que se podía reescribir</td>
+              <td>Sí <span class="leve">(desde el arreglo)</span></td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0010</code></td>
+              <td>La clave pública podía comprobar PINs</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0011</code></td>
+              <td>El día se cierra a medianoche · la tarifa de chofer como suelo <span class="leve">(sustituida en 0019)</span></td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0012</code></td>
+              <td>Ciclos de pago: bloques, candado global, rango real y baja que liquida</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0013</code></td>
+              <td>Los huecos del diseño: CHECKs, purga a 60 días, temporales nocturnos, corrección retroactiva, neto negativo</td>
+              <td>Sí <span class="leve">(pide pg_cron)</span></td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0014</code></td>
+              <td>El corte de emergencia y su contraseña</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0015</code></td>
+              <td>El quincenal paga siempre catorce días · tarifas positivas · el adelanto no entra en ciclo cerrado</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0016</code></td>
+              <td>Un parte enviado no se rehace: se acompleta. <code>completar_jornada()</code>, y el encargado deja de poder editar jornadas por su cuenta</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0017</code></td>
+              <td>El encargado a bordo se marca a mano y es opcional · <code>partes.registrado_por</code> separa quién registró de quién lleva la insignia</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0018</code></td>
+              <td>El mensual es el mes natural completo, pagado el 1 del siguiente · la cadena quincenal realineada</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0019</code></td>
+              <td>Central suma sin pisar · conducir da un plus, no cambia la tarifa · borrar oculta lo pagado y recuenta plazas · los temporales se quedan</td>
+              <td>Sí</td>
+              <td><span class="estado cerrado">Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><code>0020</code></td>
+              <td>El parte vacío se borra y libera la furgoneta · Central ve el PIN entero (<code>pin_claro</code>)</td>
+              <td>Sí</td>
+              <td><span class="estado abierto">En el paquete</span></td>
+            </tr>
+            <tr>
+              <td><code>0021</code></td>
+              <td>Los PINes dejan de caducar a los 30 días · el umbral y el plus del chofer se tocan desde Central</td>
+              <td>Sí</td>
+              <td><span class="estado abierto">En el paquete</span></td>
+            </tr>
+            <tr>
+              <td><code>0022</code></td>
+              <td>El temporal ocupa plaza y la furgoneta cobra por ella · un disparador la recuenta al agregarlo o quitarlo · lo enviado y sin pagar se recalcula</td>
+              <td>Sí</td>
+              <td><span class="estado abierto">En el paquete</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Comprobar el estado sin tocar nada</h3>
+      <p>
+        <code>BACKEND/scripts/comprobar-migraciones.sql</code> se pega en el SQL
+        Editor y devuelve una fila por regla —hoy son cuarenta y siete—, todas en
+        <code>OK</code>. Tres
+        merecen atención: la de <code>pg_cron</code> avisa si hay que volver a
+        pasar <code>0013</code> con la extensión ya activa, la de
+        <code>registrado_por</code> marca <code>REVISAR</code> si quedó algún
+        parte sin dueño, y la última dice <code>PANICO ACTIVO</code> si el corte
+        de emergencia está puesto. Desde entonces el comprobador se ejecuta
+        también en <code>BACKEND/scripts/db-test.sh</code>, así que una sonda que
+        se quede mirando un texto que ya cambió salta en las pruebas y no en
+        producción.
+        No modifica nada: sólo mira el catálogo. Sirve para confirmar una
+        aplicación, y también el día que alguien restaure una copia de seguridad
+        anterior y haya que saber por dónde va la base.
+      </p>
+      <div class="prueba">0008 · set_tarifas existe                    <i>OK</i>
+0009 · las 3 vistas con security_invoker     <i>OK</i>
+0009 · los 3 disparadores de lo liquidado    <i>OK</i>
+0010 · verificar_pin cerrada a anon          <i>OK</i>
+0012 · los punteros del candado de ciclos    <i>OK</i>
+0012 · la baja liquida antes de desactivar   <i>OK</i>
+0013 · una jornada tiene que valer algo      <i>OK</i>
+0013 · un dia de furgoneta lleva entre 1 y 99 plazas  <i>OK</i>
+0015 · el quincenal paga siempre 14 dias     <i>OK</i>
+0016 · un parte enviado no se rehace desde campo     <i>OK</i>
+0017 · el encargado a bordo se marca a mano   <i>OK</i>
+0017 · ningun parte de furgoneta sin dueño    <i>OK</i>
+0018 · el mensual es el mes completo          <i>OK</i>
+0019 · conducir da un plus, no cambia la tarifa      <i>OK</i>
+0019 · la vista suma lo que añade Central y el plus  <i>OK</i>
+0019 · los temporales ya no se borran cada noche     <i>OK</i>
+0019 · la tarea nocturna de purga programada  <b>SIN pg_cron: activalo y repite 0013</b>
+0020 · borrar_jornadas libera el parte vacio  <i>OK</i>
+0020 · Central ve el PIN entero               <i>OK</i>
+0021 · los PINes no caducan                   <i>OK</i>
+0021 · set_tarifas admite umbral y plus       <i>OK</i>
+0022 · el temporal ocupa plaza                <i>OK</i>
+0014 · la aplicacion tiene acceso (no hay corte activo)  <i>OK</i></div>
+
+      <h3>Volver a aplicar una migración ya aplicada</h3>
+      <p>
+        Hace falta más de lo que parece: un fichero puede <em>cambiar</em>
+        después de haberse aplicado, porque se corrigió un fallo dentro. Ha
+        pasado dos veces — en <code>0012</code> y en <code>0014</code> —, y la
+        única forma de llevar la corrección a producción es volver a pasar el
+        mismo fichero.
+      </p>
+      <p>
+        <strong>De <code>0007</code> en adelante todas son re-aplicables</strong>,
+        comprobado pasándolas dos veces seguidas sobre la misma base. Sólo
+        <code>0001</code>–<code>0006</code>, las del esquema original, fallan la
+        segunda vez con <code>relation already exists</code>. Y volver a
+        aplicarlas no pisa datos: la contraseña de pánico sólo se pone si está
+        vacía, y el candado de ciclos se rellena con <code>coalesce</code>.
+      </p>
+      <p>
+        Dos filas de <code>comprobar-migraciones.sql</code> existen justo para
+        esto y dicen <code>DESACTUALIZADA</code> si la base tiene la versión
+        vieja: <code>el corte alcanza a PUBLIC</code> —la importante, porque con
+        la versión vieja el botón de pánico parece funcionar y no corta— y
+        <code>crear_organizacion siembra el candado</code>.
+      </p>
+
+      <h3>El tropiezo del rerun, y por qué ya no vuelve</h3>
+      <p>
+        Al pasar <code>0009</code> por segunda vez saltó
+        <code>42710: trigger "trg_proteger_liquidado" for relation "jornadas"
+        already exists</code>. La causa es que <code>create trigger</code> era lo
+        único del fichero que no se podía repetir — el resto
+        (<code>alter view</code>, <code>create or replace function</code>) sí.
+      </p>
+      <p>
+        Y ese error, en realidad, era una buena noticia: el SQL Editor envuelve
+        el script en una transacción, así que <strong>la pasada que falló se
+        deshizo entera</strong> y no dejó nada a medias. Lo que estaba puesto era
+        lo que entró la primera vez. Ahora los tres disparadores se crean con
+        <code>create or replace trigger</code>, así que las tres migraciones se
+        pueden lanzar las veces que haga falta sin romper nada.
+      </p>
+
+      <h3>Lo que conviene mirar después de tocar la base</h3>
+      <ul class="lista">
+        <li>
+          <strong>Un login de Campo con un PIN real.</strong> Es lo único que la
+          comprobación de arriba no puede ver: si la Edge Function desplegada
+          llamara a <code>verificar_pin</code> con la clave anon en vez de la de
+          servicio, <code>0010</code> la dejaría fuera. En el código del
+          repositorio está bien; se dice por si lo desplegado difiere.
+        </li>
+        <li>
+          <strong>Guardar la tarifa de temporales y volver a entrar.</strong>
+          Confirma que <code>set_tarifas</code> responde y que el valor ya no
+          vuelve a cero.
+        </li>
+        <li>
+          <strong>Una lista de pago mensual.</strong> Es el camino que antes no
+          existía en pantalla.
+        </li>
+      </ul>
+
+      <h3>En local</h3>
+      <p>
+        <code>BACKEND/scripts/db-test.sh</code> levanta un Postgres limpio,
+        aplica las diez migraciones en orden y corre las pruebas: los flujos que
+        usa el front, el aislamiento entre organizaciones, y los tres huecos
+        cerrados —la fuga por las vistas, la escritura sobre lo liquidado y los
+        permisos de <code>verificar_pin</code>—. Cada uno tiene su comprobación,
+        así que si algún día vuelven a abrirse, la prueba falla.
+      </p>
+    </section>
+
+  </main>
+</div>

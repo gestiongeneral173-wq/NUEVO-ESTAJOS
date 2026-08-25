@@ -1,0 +1,1313 @@
+<title>Estajos en pantalla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+  /* ---------- fichas de color: claro por defecto, todo en tokens ---------- */
+  :root {
+    --fondo:      #EEF1F4;
+    --papel:      #FFFFFF;
+    --papel-alt:  #F5F7F9;
+    --tinta:      #101820;
+    --tinta-2:    #3C4854;
+    --tinta-3:    #66707C;
+    --linea:      #D7DEE5;
+    --linea-2:    #E6EBF0;
+    --acero:      #24597F;
+    --acero-suave:#E4EDF5;
+    --ladrillo:   #A23B3B;
+    --ladrillo-bg:#F7E9E8;
+    --ocre:       #8A6234;
+    --ocre-bg:    #F7EFE4;
+    --verde:      #2E6B52;
+    --verde-bg:   #E4F0EA;
+    --sombra:     0 1px 2px rgba(16,24,32,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo:      #0B1117;
+      --papel:      #121B23;
+      --papel-alt:  #16202A;
+      --tinta:      #DEE6ED;
+      --tinta-2:    #AEBCC8;
+      --tinta-3:    #8494A2;
+      --linea:      #24313D;
+      --linea-2:    #1C2731;
+      --acero:      #79ADD8;
+      --acero-suave:#16283A;
+      --ladrillo:   #E08585;
+      --ladrillo-bg:#2E1B1C;
+      --ocre:       #D6AA6E;
+      --ocre-bg:    #2B2317;
+      --verde:      #78C2A0;
+      --verde-bg:   #14261F;
+      --sombra:     none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo:      #0B1117;
+    --papel:      #121B23;
+    --papel-alt:  #16202A;
+    --tinta:      #DEE6ED;
+    --tinta-2:    #AEBCC8;
+    --tinta-3:    #8494A2;
+    --linea:      #24313D;
+    --linea-2:    #1C2731;
+    --acero:      #79ADD8;
+    --acero-suave:#16283A;
+    --ladrillo:   #E08585;
+    --ladrillo-bg:#2E1B1C;
+    --ocre:       #D6AA6E;
+    --ocre-bg:    #2B2317;
+    --verde:      #78C2A0;
+    --verde-bg:   #14261F;
+    --sombra:     none;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    background: var(--fondo);
+    color: var(--tinta);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hoja {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 4vw, 48px) 96px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 56px;
+  }
+  @media (min-width: 1080px) {
+    .hoja { grid-template-columns: 210px minmax(0, 1fr); }
+  }
+
+  /* ---------- cabecera ---------- */
+  .cabecera {
+    grid-column: 1 / -1;
+    border-bottom: 2px solid var(--tinta);
+    padding: clamp(40px, 7vw, 76px) 0 22px;
+    margin-bottom: 44px;
+  }
+  .sello {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--acero);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.3rem, 6.2vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -.028em;
+    text-wrap: balance;
+    margin: 0 0 18px;
+  }
+  .entradilla {
+    font-size: clamp(1.02rem, 2.1vw, 1.18rem);
+    color: var(--tinta-2);
+    max-width: 62ch;
+    margin: 0;
+  }
+  .ficha-cabecera {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--linea);
+    border: 1px solid var(--linea);
+  }
+  .ficha-cabecera div { background: var(--papel); padding: 12px 14px; }
+  .ficha-cabecera dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--tinta-3); margin: 0 0 5px;
+  }
+  .ficha-cabecera dd {
+    margin: 0; font-family: "Archivo", sans-serif; font-weight: 600;
+    font-size: .93rem; color: var(--tinta);
+  }
+
+  /* ---------- índice lateral ---------- */
+  .indice { display: none; }
+  @media (min-width: 1080px) {
+    .indice {
+      display: block;
+      position: sticky;
+      top: 32px;
+      align-self: start;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      border-top: 1px solid var(--linea);
+      padding-top: 14px;
+    }
+    .indice p {
+      margin: 0 0 12px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--tinta-3); font-size: 10px;
+    }
+    .indice a {
+      display: block; padding: 5px 0; color: var(--tinta-2);
+      text-decoration: none; border-bottom: 1px solid var(--linea-2);
+    }
+    .indice a:hover, .indice a:focus-visible { color: var(--acero); }
+  }
+
+  main { min-width: 0; }
+
+  section { margin-bottom: 68px; scroll-margin-top: 24px; }
+  .rotulo {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--acero); margin: 0 0 10px;
+  }
+  h2 {
+    font-family: "Archivo", sans-serif; font-weight: 700;
+    font-size: clamp(1.5rem, 3.4vw, 2.05rem);
+    line-height: 1.12; letter-spacing: -.02em; text-wrap: balance;
+    margin: 0 0 18px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--tinta);
+  }
+  h3 {
+    font-family: "Archivo", sans-serif; font-weight: 600;
+    font-size: 1.12rem; letter-spacing: -.01em; text-wrap: balance;
+    margin: 34px 0 12px;
+  }
+  p { max-width: 68ch; margin: 0 0 16px; }
+  main a { color: var(--acero); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 600; }
+  code, .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .86em;
+  }
+  p code, li code, td code {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    padding: .08em .34em; border-radius: 2px; white-space: nowrap;
+  }
+  ul.lista { max-width: 68ch; padding-left: 0; list-style: none; margin: 0 0 18px; }
+  ul.lista li {
+    position: relative; padding-left: 20px; margin-bottom: 9px;
+  }
+  ul.lista li::before {
+    content: ""; position: absolute; left: 3px; top: .62em;
+    width: 7px; height: 1px; background: var(--acero);
+  }
+
+  /* ---------- diagrama de capas ---------- */
+  .diagrama {
+    background: var(--papel); border: 1px solid var(--linea);
+    padding: clamp(16px, 3vw, 28px); margin: 0 0 26px;
+    overflow-x: auto;
+  }
+  .diagrama svg { display: block; min-width: 620px; width: 100%; height: auto; }
+
+  /* ---------- las tres puertas ---------- */
+  .puertas {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px; background: var(--linea); border: 1px solid var(--linea);
+    margin-bottom: 22px;
+  }
+  .puerta { background: var(--papel); padding: 18px 18px 20px; }
+  .puerta h4 {
+    font-family: "Archivo", sans-serif; font-size: .98rem; font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .puerta .quien {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--tinta-3); margin: 0 0 12px; display: block;
+  }
+  .puerta p { font-size: .9rem; margin: 0; color: var(--tinta-2); max-width: none; }
+
+  /* ---------- flujos ---------- */
+  .flujo {
+    border-top: 1px solid var(--linea);
+    padding: 20px 0 4px;
+  }
+  .flujo:last-of-type { border-bottom: 1px solid var(--linea); margin-bottom: 22px; }
+  .flujo > h4 {
+    font-family: "Archivo", sans-serif; font-size: 1.02rem; font-weight: 600;
+    margin: 0 0 4px; letter-spacing: -.01em;
+  }
+  .origen {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--tinta-3); display: block; margin-bottom: 14px;
+  }
+  .cadena {
+    display: grid; gap: 1px; background: var(--linea-2);
+    border: 1px solid var(--linea-2); margin-bottom: 14px;
+  }
+  @media (min-width: 700px) { .cadena { grid-template-columns: 1fr 1fr 1fr; } }
+  .paso { background: var(--papel); padding: 12px 14px 14px; }
+  .paso .n {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--acero); display: block; margin-bottom: 7px;
+  }
+  .paso .cuerpo {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; line-height: 1.5; color: var(--tinta); word-break: break-word;
+  }
+  .paso .nota {
+    font-size: .84rem; color: var(--tinta-3); margin: 7px 0 0; max-width: none;
+  }
+  .flujo > p { font-size: .93rem; color: var(--tinta-2); }
+
+  /* ---------- tablas ---------- */
+  .tabla-envoltura { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--linea); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--papel); }
+  th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--tinta-3); text-align: left; font-weight: 500;
+    padding: 11px 14px; border-bottom: 1px solid var(--tinta);
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 14px; border-bottom: 1px solid var(--linea-2);
+    font-size: .93rem; vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+  /* ---------- estado ---------- */
+  .estado {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    padding: 3px 8px; white-space: nowrap; display: inline-block;
+    border: 1px solid currentColor;
+  }
+  .estado.cerrado { color: var(--verde); background: var(--verde-bg); }
+  .estado.abierto { color: var(--ocre);  background: var(--ocre-bg); }
+
+  .severidad { display: inline-block; width: 100%; }
+  .grave  { color: var(--ladrillo); font-weight: 600; }
+  .medio  { color: var(--ocre); font-weight: 600; }
+  .leve   { color: var(--tinta-3); }
+
+  /* ---------- hueco destacado ---------- */
+  .hueco {
+    background: var(--papel); border: 1px solid var(--linea);
+    border-top: 3px solid var(--ladrillo);
+    padding: 20px 20px 6px; margin: 0 0 18px;
+  }
+  .hueco.resuelto { border-top-color: var(--verde); }
+  .hueco h4 {
+    font-family: "Archivo", sans-serif; font-size: 1.05rem; font-weight: 600;
+    margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline;
+  }
+  .hueco p { font-size: .93rem; }
+  .prueba {
+    background: var(--papel-alt); border: 1px solid var(--linea-2);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; line-height: 1.65; color: var(--tinta-2);
+    padding: 12px 14px; margin: 0 0 16px; overflow-x: auto; white-space: pre;
+  }
+  .prueba b { color: var(--ladrillo); font-weight: 600; }
+  .prueba i { color: var(--verde); font-style: normal; font-weight: 600; }
+
+  .cita {
+    border-left: 2px solid var(--acero); padding: 2px 0 2px 18px;
+    margin: 0 0 20px; color: var(--tinta-2); font-size: .96rem; max-width: 64ch;
+  }
+
+
+  /* ---------- muestras de color ---------- */
+  .muestras {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+    gap: 1px; background: var(--linea); border: 1px solid var(--linea);
+    margin: 0 0 22px;
+  }
+  .muestra { background: var(--papel); padding: 0 0 14px; }
+  .muestra .tono { height: 68px; display: block; border-bottom: 1px solid var(--linea-2); }
+  .muestra .nombre {
+    font-family: "Archivo", sans-serif; font-weight: 600; font-size: .93rem;
+    display: block; padding: 12px 14px 2px;
+  }
+  .muestra .hex {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px;
+    color: var(--tinta-3); display: block; padding: 0 14px 6px;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .muestra .uso { font-size: .84rem; color: var(--tinta-2); margin: 0; padding: 0 14px; max-width: none; }
+
+  /* ---------- escala tipográfica ---------- */
+  .escala { border: 1px solid var(--linea); background: var(--papel); margin: 0 0 22px; }
+  .escala .fila {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    padding: 13px 16px; border-bottom: 1px solid var(--linea-2);
+  }
+  .escala .fila:last-child { border-bottom: none; }
+  .escala .medida {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px;
+    letter-spacing: .1em; color: var(--acero); width: 118px; flex-shrink: 0;
+  }
+  .escala .prueba-texto {
+    font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 500;
+    color: var(--tinta); line-height: 1.25;
+  }
+  .escala .rol { font-size: .82rem; color: var(--tinta-3); margin-left: auto; }
+
+  /* ---------- radios y sombras ---------- */
+  .piezas {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px; margin: 0 0 22px;
+  }
+  .pieza { text-align: center; }
+  .pieza .caja {
+    height: 74px; background: var(--papel); border: 1px solid var(--linea);
+    margin-bottom: 9px;
+  }
+  .pieza .etiqueta {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px;
+    color: var(--tinta-3); letter-spacing: .06em; display: block;
+  }
+
+  /* ---------- marca ---------- */
+  .marca-tira {
+    display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-end;
+    background: var(--papel); border: 1px solid var(--linea);
+    padding: 24px; margin: 0 0 22px;
+  }
+  .marca-tira figure { margin: 0; text-align: center; }
+  .marca-tira svg { display: block; }
+  .marca-tira figcaption {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px;
+    color: var(--tinta-3); letter-spacing: .08em; margin-top: 9px;
+    text-transform: uppercase;
+  }
+  .logotipo {
+    font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 600;
+    font-size: 15px; letter-spacing: .3em; color: var(--tinta);
+  }
+
+  /* ---------- regla ---------- */
+  .regla {
+    background: var(--acero-suave); border: 1px solid var(--acero);
+    border-left-width: 3px; padding: 18px 20px 4px; margin: 0 0 22px;
+  }
+  .regla p { max-width: none; }
+  .regla .rotulo { margin-bottom: 8px; }
+
+  :focus-visible { outline: 2px solid var(--acero); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="hoja">
+
+  <header class="cabecera">
+    <div class="sello">
+      <span>Sistema de diseño</span>
+      <span>22 ago 2026</span>
+      <span>rama master</span>
+      <span>Tema Pizarra · único</span>
+    </div>
+    <h1>Estajos en pantalla</h1>
+    <p class="entradilla">
+      Qué color, qué tamaño y qué radio lleva cada cosa, dónde vive ese valor en
+      el código, y por qué. La regla que sostiene el resto cabe en una línea:
+      <strong>un solo tema, una sola fuente de verdad, y el token antes que el
+      valor suelto</strong>. Lo demás son consecuencias de esa regla.
+    </p>
+    <dl class="ficha-cabecera">
+      <div><dt>Tema</dt><dd>Pizarra · único</dd></div>
+      <div><dt>Tokens</dt><dd>9 colores</dd></div>
+      <div><dt>Fuentes</dt><dd>2 familias · 2 pesos</dd></div>
+      <div><dt>Quiebres</dt><dd>640px · 1024px</dd></div>
+      <div><dt>Superficies</dt><dd>Campo · Central</dd></div>
+    </dl>
+  </header>
+
+  <nav class="indice" aria-label="Índice">
+    <p>Índice</p>
+    <a href="#regla">La regla</a>
+    <a href="#donde">Dónde vive cada valor</a>
+    <a href="#color">Los nueve colores</a>
+    <a href="#semantico">Verde y rojo</a>
+    <a href="#tipografia">Tipografía</a>
+    <a href="#escala">La escala</a>
+    <a href="#quiebres">Quiebres y contenedores</a>
+    <a href="#espaciado">Espaciado</a>
+    <a href="#radios">Radios</a>
+    <a href="#elevacion">Elevación</a>
+    <a href="#componentes">Los componentes</a>
+    <a href="#interaccion">Interacción</a>
+    <a href="#marca">La marca</a>
+    <a href="#pwa">Instalable</a>
+    <a href="#reglas">Reglas de oro</a>
+    <a href="#deuda">Lo que queda abierto</a>
+  </nav>
+
+  <main>
+
+    <!-- ================= LA REGLA ================= -->
+    <section id="regla">
+      <p class="rotulo">El principio</p>
+      <h2>Una regla, y el resto son consecuencias</h2>
+
+      <div class="regla">
+        <p class="rotulo">La regla</p>
+        <p><strong>Pizarra es el tema único del producto.</strong> No hay conmutador,
+        no hay PIN de desbloqueo, no hay tema alternativo. Los nueve colores de
+        más abajo son la paleta, sin variantes.</p>
+      </div>
+
+      <p>
+        Durante un tiempo el proyecto se documentó como si Pizarra fuera «el tema
+        desbloqueado con el PIN 7890», uno entre varios. Nunca lo fue: en el
+        código siempre hubo una sola constante. Esa ficción tenía un coste real —
+        obligaba a pintar los colores con <code>style={{}}</code> en línea «para
+        poder cambiar de tema sin recompilar», y un estilo en línea no admite
+        <code>hover:</code> ni prefijos responsivos. Se pagaba flexibilidad que
+        nadie usaba, y se perdía la que sí hacía falta.
+      </p>
+      <p>
+        Al fijar el tema, los tokens pueden vivir a la vez como objeto de
+        JavaScript y como color de Tailwind, y entonces sí se puede escribir
+        <code>hover:bg-line</code> o <code>focus:border-primary</code>. De ahí
+        salen tres consecuencias que recorren todo este documento:
+      </p>
+      <ul class="lista">
+        <li><strong>El token antes que el valor suelto.</strong> Ningún <code>#</code> escrito a mano en un componente.</li>
+        <li><strong>La clase antes que el estilo en línea</strong>, siempre que se pueda: la clase admite estados, el estilo en línea no.</li>
+        <li><strong>Un cambio de paleta se hace en un fichero</strong>, no en doscientos.</li>
+      </ul>
+    </section>
+
+    <!-- ================= DÓNDE VIVE ================= -->
+    <section id="donde">
+      <p class="rotulo">Cómo está montado</p>
+      <h2>Dónde vive cada valor</h2>
+      <p>
+        Cuatro ficheros, con una jerarquía clara. Si un valor aparece en dos
+        sitios, el de arriba manda.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr><th>Fichero</th><th>Qué guarda</th><th>Quién lo lee</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>src/theme.js</code></td>
+              <td><strong>Los nueve colores.</strong> Fuente única de la paleta, más el ayudante <code>hexToRgba()</code>.</td>
+              <td>Los componentes (estilo en línea) y <code>tailwind.config.js</code>, que lo importa.</td>
+            </tr>
+            <tr>
+              <td><code>tailwind.config.js</code></td>
+              <td>Familias tipográficas, escalas de color derivadas del tema, radios y sombras.</td>
+              <td>El compilador de Tailwind. Genera las clases.</td>
+            </tr>
+            <tr>
+              <td><code>src/index.css</code></td>
+              <td>Base del documento, clases propias (<code>.cifra</code>, <code>.eyebrow</code>), escala tipográfica responsiva, estados de puntero, animaciones.</td>
+              <td>El navegador, después de las utilidades de Tailwind.</td>
+            </tr>
+            <tr>
+              <td><code>src/components/ui/primitives.jsx</code></td>
+              <td>Los componentes que materializan todo lo anterior: <code>Button</code>, <code>Input</code>, <code>Card</code>, <code>Sheet</code>…</td>
+              <td>Campo y Central.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>El detalle que hace que Central herede la paleta</h3>
+      <p>
+        Central viene de un proyecto anterior y se pinta casi entera con la
+        escala <code>gray-*</code> de Tailwind: 242 clases. Reescribirlas una a
+        una no tenía sentido. En vez de eso, <strong>la escala <code>gray</code>
+        de Tailwind se redefinió para que sea la del tema</strong>:
+      </p>
+      <div class="prueba">gray-100 → appBg      #EEF1F4
+gray-200 → line       #D7DEE5
+gray-500 → muted      #66707C
+gray-700 → navyMedium #2B3A4A
+gray-900 → navyDark   #101820</div>
+      <p>
+        Con eso, cada <code>text-gray-500</code> que ya existía en Central pasa a
+        ser el <code>muted</code> del tema sin tocarlo. Es el mismo mecanismo que
+        haría un cambio de marca: se mueve la definición, no los usos.
+      </p>
+    </section>
+
+    <!-- ================= COLOR ================= -->
+    <section id="color">
+      <p class="rotulo">Paleta</p>
+      <h2>Los nueve colores</h2>
+      <p>
+        No cambian entre teléfono, tablet y ordenador. Son grises azulados fríos
+        —de ahí «Pizarra»— con un solo azul de acción. Deliberadamente hay
+        <strong>un único color de acento</strong>: cuando todo puede destacar,
+        nada destaca.
+      </p>
+
+      <div class="muestras">
+        <div class="muestra">
+          <span class="tono" style="background:#101820"></span>
+          <span class="nombre">navyDark</span><span class="hex">#101820</span>
+          <p class="uso">Texto principal, títulos, botones oscuros, teclado del PIN.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#2B3A4A"></span>
+          <span class="nombre">navyMedium</span><span class="hex">#2B3A4A</span>
+          <p class="uso">Iconos y texto de énfasis medio. El escalón entre título y secundario.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#24597F"></span>
+          <span class="nombre">primary</span><span class="hex">#24597F</span>
+          <p class="uso">Acción principal, pestaña activa, foco, elementos confirmados. El único acento.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#6B7684"></span>
+          <span class="nombre">gold</span><span class="hex">#6B7684</span>
+          <p class="uso">Acento decorativo heredado del tema anterior. Uso residual.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#EEF1F4"></span>
+          <span class="nombre">appBg</span><span class="hex">#EEF1F4</span>
+          <p class="uso">Fondo de la aplicación. Las tarjetas van en blanco encima.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#A23B3B"></span>
+          <span class="nombre">danger</span><span class="hex">#A23B3B</span>
+          <p class="uso">Estados negativos, pendientes, alertas, errores del servidor.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#D7DEE5"></span>
+          <span class="nombre">line</span><span class="hex">#D7DEE5</span>
+          <p class="uso">Bordes y separadores. También el fondo de la pestaña bajo el cursor.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#66707C"></span>
+          <span class="nombre">muted</span><span class="hex">#66707C</span>
+          <p class="uso">Texto secundario, etiquetas, iconos neutros. El color más frecuente después del negro.</p>
+        </div>
+        <div class="muestra">
+          <span class="tono" style="background:#EEF1F4"></span>
+          <span class="nombre">chatBg</span><span class="hex">#EEF1F4</span>
+          <p class="uso">Fondo del flujo de registro. Idéntico a <code>appBg</code> en este tema.</p>
+        </div>
+      </div>
+
+      <h3>Contraste</h3>
+      <p>
+        <code>navyDark</code> sobre <code>appBg</code> da 15,9:1, muy por encima
+        del 4,5:1 que pide la norma AA. <code>muted</code> sobre el mismo fondo da
+        4,7:1: pasa, pero justo, y por eso <strong><code>muted</code> no se usa
+        nunca para texto por debajo de 11px ni para información que no esté
+        repetida en otro sitio</strong>. El blanco sobre <code>primary</code> da
+        7,1:1, holgado para el botón de acción.
+      </p>
+    </section>
+
+    <!-- ================= SEMÁNTICO ================= -->
+    <section id="semantico">
+      <p class="rotulo">La excepción</p>
+      <h2>Verde y rojo no son del tema</h2>
+      <p>
+        Dos colores se salen de la paleta a propósito, porque su significado no
+        es estético sino convencional: nadie espera que «enviado» sea azul.
+      </p>
+      <div class="puertas">
+        <div class="puerta">
+          <h4>Verde</h4>
+          <span class="quien">confirmación</span>
+          <p>Parte enviado, jornada cerrada, pago confirmado. Fondos <code>green-50/100</code>, texto <code>green-700</code>.</p>
+        </div>
+        <div class="puerta">
+          <h4>Rojo</h4>
+          <span class="quien">destrucción y aviso</span>
+          <p>Eliminar una fila, advertencia dentro de un formulario. Fondos <code>red-50</code>, texto <code>red-500</code>.</p>
+        </div>
+        <div class="puerta">
+          <h4>danger (#A23B3B)</h4>
+          <span class="quien">estado, no acción</span>
+          <p>El token del tema. Se usa para <em>informar</em> de algo negativo (pendiente, error del servidor), no para pintar el botón que destruye.</p>
+        </div>
+      </div>
+      <p>
+        Ambas escalas se enfriaron para convivir con los grises azulados: el
+        verde y el rojo por defecto de Tailwind chirriaban al lado de
+        <code>#D7DEE5</code>. Siguen leyéndose como verde y rojo, pero
+        desaturados.
+      </p>
+    </section>
+
+    <!-- ================= TIPOGRAFÍA ================= -->
+    <section id="tipografia">
+      <p class="rotulo">Tipografía</p>
+      <h2>Dos familias, dos pesos</h2>
+
+      <div class="puertas">
+        <div class="puerta">
+          <h4>Instrument Sans</h4>
+          <span class="quien">toda la interfaz</span>
+          <p>Pesos 400, 500 y 600 cargados; en la práctica sólo se usan <strong>500</strong> (texto normal e interactivo) y <strong>600</strong> (títulos y énfasis).</p>
+        </div>
+        <div class="puerta">
+          <h4>IBM Plex Mono</h4>
+          <span class="quien">sólo cifras</span>
+          <p>Pesos 400 y 500. Reservada a cantidades de dinero, horas y contadores, mediante la clase <code>.cifra</code>.</p>
+        </div>
+      </div>
+
+      <h3>Por qué las cifras llevan fuente propia</h3>
+      <p>
+        La clase <code>.cifra</code> hace tres cosas a la vez, y las tres importan
+        en una aplicación donde se leen columnas de dinero:
+      </p>
+      <div class="prueba">.cifra {
+  font-family: "IBM Plex Mono", …;   <i>/* ancho fijo */</i>
+  font-variant-numeric: tabular-nums; <i>/* el 1 ocupa lo mismo que el 8 */</i>
+  letter-spacing: -0.02em;            <i>/* compensa el aire del monoespaciado */</i>
+}</div>
+      <p>
+        Sin <code>tabular-nums</code>, una columna de importes baila al cambiar de
+        cifra y el ojo no puede comparar dos filas de un vistazo. Es la diferencia
+        entre una tabla que se lee y una que se descifra.
+      </p>
+      <p>
+        <strong>Regla:</strong> todo número que represente una cantidad
+        —euros, horas, plazas, contadores— va en <code>.cifra</code>. Un número
+        dentro de una frase corrida, no.
+      </p>
+
+      <h3>No hay peso bold</h3>
+      <p>
+        El 700 no se usa en ningún sitio. La jerarquía se construye con
+        <strong>tamaño y color</strong>, no con grosor. Un título de 17px en
+        <code>navyDark</code> ya se separa lo suficiente de un metadato de 11px en
+        <code>muted</code>; añadir grosor encima sería gritar dos veces.
+      </p>
+    </section>
+
+    <!-- ================= ESCALA ================= -->
+    <section id="escala">
+      <p class="rotulo">Tipografía</p>
+      <h2>La escala, y cómo crece</h2>
+      <p>
+        No es la escala por defecto de Tailwind: son valores en píxeles elegidos
+        uno a uno. Estos son los de teléfono, que es la base.
+      </p>
+
+      <div class="escala">
+        <div class="fila"><span class="medida">10px · 0.1em</span><span class="prueba-texto" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase">Etiqueta de campo</span><span class="rol">eyebrow</span></div>
+        <div class="fila"><span class="medida">11px</span><span class="prueba-texto" style="font-size:11px">Metadatos y marcas de tiempo</span><span class="rol">el más usado · 79 veces</span></div>
+        <div class="fila"><span class="medida">12px</span><span class="prueba-texto" style="font-size:12px">Insignias y texto de apoyo</span><span class="rol">cuerpo pequeño</span></div>
+        <div class="fila"><span class="medida">13px</span><span class="prueba-texto" style="font-size:13px">Pestañas, listas, botón compacto</span><span class="rol">cuerpo estándar</span></div>
+        <div class="fila"><span class="medida">14px</span><span class="prueba-texto" style="font-size:14px">Botón de acción y campo de texto</span><span class="rol">interactivo</span></div>
+        <div class="fila"><span class="medida">15px</span><span class="prueba-texto" style="font-size:15px;font-weight:600">Nombre de trabajador</span><span class="rol">subtítulo</span></div>
+        <div class="fila"><span class="medida">17px</span><span class="prueba-texto" style="font-size:17px;font-weight:600">Título de pantalla</span><span class="rol">título</span></div>
+        <div class="fila"><span class="medida">22px · mono</span><span class="prueba-texto cifra" style="font-size:22px;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em">1.284,50</span><span class="rol">cifra destacada</span></div>
+        <div class="fila"><span class="medida">26px</span><span class="prueba-texto" style="font-size:26px;font-weight:600;letter-spacing:-.02em">Viernes 22</span><span class="rol">encabezado principal</span></div>
+      </div>
+
+      <h3>Cómo crece en tablet y ordenador</h3>
+      <p>
+        El crecimiento no es uniforme, y esa es la decisión de diseño de esta
+        tabla: <strong>los metadatos casi no crecen y los títulos crecen
+        mucho</strong>. Un teléfono se mira a 30cm y un monitor a 60; lo que
+        cambia con la distancia es la jerarquía, no la densidad. Si todo creciera
+        por igual, la pantalla grande sería la pequeña con lupa.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead>
+            <tr><th>Nivel</th><th class="num">Teléfono</th><th class="num">Tablet</th><th class="num">Ordenador</th><th>Crecimiento</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Etiqueta (eyebrow)</td><td class="num">10</td><td class="num">10</td><td class="num">11</td><td class="leve">+10%</td></tr>
+            <tr><td>Micro-texto</td><td class="num">11</td><td class="num">11</td><td class="num">12</td><td class="leve">+9%</td></tr>
+            <tr><td>Cuerpo pequeño</td><td class="num">12</td><td class="num">12</td><td class="num">13</td><td class="leve">+8%</td></tr>
+            <tr><td>Cuerpo estándar</td><td class="num">13</td><td class="num">14</td><td class="num">14</td><td class="leve">+8%</td></tr>
+            <tr><td>Botón e input</td><td class="num">14</td><td class="num">14</td><td class="num">15</td><td class="leve">+7%</td></tr>
+            <tr><td>Subtítulo</td><td class="num">15</td><td class="num">16</td><td class="num">17</td><td class="medio">+13%</td></tr>
+            <tr><td>Título de pantalla</td><td class="num">17</td><td class="num">19</td><td class="num">21</td><td class="medio">+24%</td></tr>
+            <tr><td>Cifra destacada</td><td class="num">22</td><td class="num">25</td><td class="num">28</td><td class="medio">+27%</td></tr>
+            <tr><td>Encabezado principal</td><td class="num">26</td><td class="num">30</td><td class="num">34</td><td class="medio">+31%</td></tr>
+            <tr><td>Logotipo ESTAJOS</td><td class="num">15</td><td class="num">15</td><td class="num">15</td><td class="leve">fijo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Cómo está implementado</h3>
+      <p>
+        No con prefijos <code>sm:</code> y <code>lg:</code> repartidos por los
+        ~230 puntos donde se declara un tamaño de texto, que sería imposible de
+        mantener, sino <strong>pisando en <code>index.css</code> las utilidades
+        que Tailwind ya genera</strong>, dentro de dos consultas de medios:
+      </p>
+      <div class="prueba">@media (min-width: 1024px) {
+  .text-\[11px\] { font-size: 12px; }
+  .text-xs        { font-size: 13px; }
+  .text-\[17px\] { font-size: 21px; }
+  …
+}</div>
+      <p>
+        Cabe en un sitio, no toca ningún componente, y es el mismo recurso que el
+        proyecto ya usaba para los radios. Su techo, dicho sin adornos:
+        <strong>depende de los nombres de clase exactos</strong>. Si algún día la
+        tipografía se unifica en clases semánticas (<code>.t-body</code>,
+        <code>.t-title</code>…), ese bloque se sustituye por ellas.
+      </p>
+      <p>
+        Dos excepciones llevan el tamaño en línea, que gana a la consulta de
+        medios: <strong>el logotipo «ESTAJOS»</strong> de la pantalla de PIN y el
+        de la cabecera de Central. Son marca, no interfaz, y la marca no crece
+        con la pantalla.
+      </p>
+    </section>
+
+    <!-- ================= QUIEBRES ================= -->
+    <section id="quiebres">
+      <p class="rotulo">Estructura</p>
+      <h2>Dos quiebres, tres dispositivos</h2>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Dispositivo</th><th>Rango</th><th>Prefijo</th></tr></thead>
+          <tbody>
+            <tr><td>Teléfono</td><td>0 – 639px</td><td>sin prefijo (la base)</td></tr>
+            <tr><td>Tablet</td><td>640 – 1023px</td><td><code>sm:</code></td></tr>
+            <tr><td>Ordenador</td><td>1024px en adelante</td><td><code>lg:</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        No hay nivel intermedio <code>md:</code> ni tope <code>xl:</code>. Se
+        diseña primero para el teléfono, que es donde se usa Campo: un encargado
+        de pie junto a una furgoneta.
+      </p>
+
+      <h3>El contenedor único</h3>
+      <p>
+        Todo lo que se apila verticalmente —cabecera, barra de pestañas,
+        contenido— comparte el mismo contenedor en las dos superficies:
+      </p>
+      <div class="prueba">max-w-md  sm:max-w-2xl  lg:max-w-4xl
+   448px       672px        896px</div>
+      <p>
+        Suena obvio, y sin embargo era el fallo estructural más visible del
+        proyecto: la barra de pestañas de Central crecía hasta 1024px mientras
+        sus once contenedores de contenido seguían clavados en 448px. En un
+        monitor, Central era una columna estrecha colgando de una barra del doble
+        de ancho. <strong>Si dos elementos se apilan, comparten contenedor</strong>,
+        sin excepción.
+      </p>
+
+      <h3>Las tres anchuras que no siguen esa regla</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Elemento</th><th>Ancho</th><th>Por qué</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Flujo de «Nuevo registro»</td>
+              <td><code>max-w-md sm:max-w-xl</code> (448 → 576px)</td>
+              <td>Es un formulario. Una línea de texto de 900px se lee mal: el ojo pierde el renglón al volver.</td>
+            </tr>
+            <tr>
+              <td>Botón flotante inferior</td>
+              <td><code>sm:max-w-sm</code> (384px)</td>
+              <td>Un botón de acción a 900px de ancho no parece un botón, parece una franja.</td>
+            </tr>
+            <tr>
+              <td>Hoja / modal</td>
+              <td><code>sm:max-w-sm</code> (384px)</td>
+              <td>Un diálogo pide una decisión concreta. Cuanto más estrecho, más rápido se decide.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>El modal cambia de forma, no de contenido</h3>
+      <p>
+        En teléfono es una <strong>hoja anclada abajo</strong>, con las esquinas
+        superiores redondeadas y una barrita de arrastre visible: el pulgar llega.
+        A partir de tablet se convierte en un <strong>diálogo centrado</strong>
+        con las cuatro esquinas redondeadas y sin barrita, porque ya no hay gesto
+        de arrastre que sugerir. Es el mismo componente y el mismo contenido; sólo
+        cambia dónde aparece.
+      </p>
+    </section>
+
+    <!-- ================= ESPACIADO ================= -->
+    <section id="espaciado">
+      <p class="rotulo">Estructura</p>
+      <h2>Espaciado: qué crece y qué no</h2>
+      <p>
+        El criterio es el mismo que en la tipografía y conviene enunciarlo,
+        porque es lo que hace que el sistema se sienta coherente:
+        <strong>el espacio que separa bloques crece con la pantalla; el espacio
+        que agrupa elementos relacionados, no</strong>. La distancia entre un
+        icono y su texto significa «estos dos son la misma cosa», y eso no depende
+        del tamaño del monitor.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Contexto</th><th class="num">Teléfono</th><th class="num">Tablet</th><th class="num">Ordenador</th></tr></thead>
+          <tbody>
+            <tr><td>Relleno horizontal de página</td><td class="num">16</td><td class="num">24</td><td class="num">32</td></tr>
+            <tr><td>Relleno superior del contenido</td><td class="num">28</td><td class="num">36</td><td class="num">48</td></tr>
+            <tr><td>Separación entre tarjetas</td><td class="num">12</td><td class="num">16</td><td class="num">20</td></tr>
+            <tr><td>Lista vertical</td><td class="num">16</td><td class="num">16</td><td class="num">20</td></tr>
+            <tr><td><strong>Icono ↔ texto</strong></td><td class="num">8</td><td class="num">8</td><td class="num">8</td></tr>
+            <tr><td><strong>Campo de edición en línea</strong></td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>La cuadrícula</h3>
+      <p>
+        Una columna en teléfono, dos en tablet, tres en ordenador. Nunca cuatro:
+        una tarjeta de furgoneta con su lista de personas necesita un ancho
+        mínimo para que los nombres no se trunquen, y a cuatro columnas en 896px
+        cada una se queda en 210px.
+      </p>
+    </section>
+
+    <!-- ================= RADIOS ================= -->
+    <section id="radios">
+      <p class="rotulo">Forma</p>
+      <h2>Radios: secos, y unificados</h2>
+      <p>
+        Los radios <strong>no cambian con el tamaño de pantalla</strong>. Es lo
+        que mantiene reconocible la misma interfaz en el móvil del encargado y en
+        el monitor de la oficina.
+      </p>
+      <p>
+        Los valores por defecto de Tailwind se redefinieron a la mitad: el
+        proyecto quería una forma más seca, más de documento que de aplicación de
+        consumo. Los nombres siguen siendo los de Tailwind, pero
+        <strong>miden otra cosa</strong>, y esto engaña a cualquiera que lea el
+        código sin saberlo:
+      </p>
+
+      <div class="piezas">
+        <div class="pieza"><div class="caja" style="border-radius:.3rem"></div><span class="etiqueta">rounded-lg · 0.3rem · 4.8px</span></div>
+        <div class="pieza"><div class="caja" style="border-radius:.4rem"></div><span class="etiqueta">rounded-xl · 0.4rem · 6.4px</span></div>
+        <div class="pieza"><div class="caja" style="border-radius:.5rem .5rem 0 0"></div><span class="etiqueta">rounded-t-2xl · 0.5rem</span></div>
+        <div class="pieza"><div class="caja" style="border-radius:9999px"></div><span class="etiqueta">rounded-full</span></div>
+      </div>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Radio</th><th>Se usa en</th></tr></thead>
+          <tbody>
+            <tr><td><code>rounded-lg</code> · 4.8px</td><td><strong>Controles interactivos</strong>: botones, campos de texto, icono-botón.</td></tr>
+            <tr><td><code>rounded-xl</code> · 6.4px</td><td><strong>Contenedores</strong>: tarjetas, paneles, teclado del PIN.</td></tr>
+            <tr><td><code>rounded-t-2xl</code> · 8px arriba</td><td>Hoja inferior y panel de «Nuevo registro» al deslizarse desde abajo.</td></tr>
+            <tr><td><code>rounded-full</code></td><td>Puntos de estado, indicadores del PIN, avatares, insignias.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        <strong>La regla es esa distinción, no el número:</strong> lo que se toca
+        lleva el radio pequeño, lo que contiene lleva el grande. Campo y Central
+        la comparten desde que se unificaron; antes, tres campos de texto de
+        Central llevaban radio de contenedor.
+      </p>
+
+      <div class="hueco resuelto">
+        <h4>Un fallo que nadie había visto</h4>
+        <p>
+          Estos radios vivían como sobrescritura de clase en <code>index.css</code>,
+          después de <code>@tailwind utilities</code>. Funcionaba para
+          <code>.rounded-xl</code>… pero no para <code>.sm:rounded-xl</code>: las
+          variantes responsivas se generan más abajo en el fichero y ganaban por
+          orden. Resultado: <strong>los modales volvían al radio grande de
+          Tailwind a partir de tablet</strong>, y nadie lo notó porque en el móvil
+          se veía bien. Los radios se mudaron a <code>borderRadius</code> en
+          <code>tailwind.config.js</code>, donde todas las variantes los heredan.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= ELEVACIÓN ================= -->
+    <section id="elevacion">
+      <p class="rotulo">Forma</p>
+      <h2>Elevación: casi nada, y teñida</h2>
+      <p>
+        La interfaz se apoya en <strong>fondo y borde</strong>, no en sombras. Una
+        tarjeta es blanca sobre <code>appBg</code> con un borde
+        <code>line</code>; eso ya la separa. Sólo hay dos sombras, y las dos
+        existen para algo que el borde no puede decir: «esto flota por encima de
+        lo demás».
+      </p>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Sombra</th><th>Valor</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>shadow-raised</code></td>
+              <td class="mono">0 0 0 1px rgba(16,24,32,.08),<br>0 2px 6px rgba(16,24,32,.05)</td>
+              <td>El botón flotante de «Registrar furgoneta», que va sobre contenido que se desplaza.</td>
+            </tr>
+            <tr>
+              <td><code>shadow-sheet</code></td>
+              <td class="mono">0 0 0 1px rgba(16,24,32,.1),<br>0 -4px 16px rgba(16,24,32,.08)</td>
+              <td>La hoja inferior. La sombra va <strong>hacia arriba</strong> (<code>-4px</code>), porque la hoja entra desde abajo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Las dos empiezan por un anillo de 1px sin desenfoque
+        (<code>0 0 0 1px</code>): es un borde disfrazado de sombra, que define el
+        canto con nitidez antes de que empiece la difuminación. Y ninguna usa
+        negro puro: <strong>usan <code>navyDark</code> con transparencia</strong>,
+        para que la sombra pertenezca a la misma familia fría que el resto.
+      </p>
+    </section>
+
+    <!-- ================= COMPONENTES ================= -->
+    <section id="componentes">
+      <p class="rotulo">Piezas</p>
+      <h2>Los componentes</h2>
+      <p>
+        Todo lo interactivo sale de <code>primitives.jsx</code>. Si una pantalla
+        necesita un botón, importa <code>Button</code>; no escribe un
+        <code>&lt;button&gt;</code> con clases a mano. Es lo que garantiza que el
+        alto táctil, el radio y el gesto de pulsación sean los mismos en las
+        veinte pantallas.
+      </p>
+
+      <h3>Button — cinco variantes, un solo tamaño</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Variante</th><th>Aspecto</th><th>Cuándo</th></tr></thead>
+          <tbody>
+            <tr><td><code>primary</code></td><td>Fondo <code>primary</code>, texto blanco</td><td>La acción principal de la pantalla. <strong>Una por pantalla.</strong></td></tr>
+            <tr><td><code>dark</code></td><td>Fondo <code>navyDark</code>, texto blanco</td><td>Confirmación dentro de un flujo, cuando ya hay una primaria en pantalla.</td></tr>
+            <tr><td><code>outline</code></td><td>Blanco, borde <code>line</code></td><td>Acción secundaria. Cancelar, volver.</td></tr>
+            <tr><td><code>danger</code></td><td>Blanco, texto y borde <code>danger</code></td><td>Destruir. Nunca relleno: un botón rojo sólido invita a pulsarlo.</td></tr>
+            <tr><td><code>pill</code></td><td>Compacto, 36px de alto</td><td>Filtros y conmutadores. Es otro tamaño, no otro color.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        El botón estándar es siempre de <strong>ancho completo y 48px de alto
+        mínimo</strong>, en los tres dispositivos. No se encoge en el ordenador
+        aunque haya precisión de ratón: la misma aplicación se usa en tablet
+        táctil, y 48px es el mínimo cómodo del pulgar.
+      </p>
+
+      <h3>El resto</h3>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Componente</th><th>Regla que encarna</th></tr></thead>
+          <tbody>
+            <tr><td><code>Input</code></td><td>46px de alto, etiqueta en <code>eyebrow</code> encima, foco en <code>primary</code>. La pista (<code>hint</code>) va debajo en 11px.</td></tr>
+            <tr><td><code>Card</code></td><td>Blanca, borde <code>line</code>, radio de contenedor. Si recibe <code>onClick</code> se marca sola como interactiva y gana cursor y sombra al pasar el ratón.</td></tr>
+            <tr><td><code>Sheet</code></td><td>Hoja abajo en teléfono, diálogo centrado desde tablet. Cierra al tocar fuera.</td></tr>
+            <tr><td><code>StatusDot</code></td><td>Un punto de 6px. Tres tonos: <code>primary</code> (correcto), gris (pendiente), <code>danger</code> (problema). Nunca va solo: siempre acompaña a una palabra.</td></tr>
+            <tr><td><code>Num</code></td><td>Envuelve una cifra en <code>.cifra</code> con tres niveles de énfasis por color.</td></tr>
+            <tr><td><code>StatCard</code></td><td>Cifra de 22px arriba, etiqueta en <code>eyebrow</code> debajo. El dato antes que su nombre.</td></tr>
+            <tr><td><code>AvatarIcon</code> · <code>IconBubble</code></td><td>Icono centrado en un cuadro de fondo neutro. El radio se calcula a partir del tamaño (26–30% del lado), para que un avatar de 26px y otro de 72px tengan la misma proporción de esquina.</td></tr>
+            <tr><td><code>Accordion</code></td><td>Título en <code>eyebrow</code> más chevrón. Cerrado por defecto salvo que se pida lo contrario.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>Los iconos que no se veían</h4>
+        <p>
+          <code>AvatarIcon</code> e <code>IconBubble</code> recibían el componente
+          de icono en la prop <code>icon</code> y lo renderizaban como
+          <code>&lt;n /&gt;</code> y <code>&lt;e /&gt;</code> — restos de un
+          renombrado de variables que se llevó por delante el nombre del
+          componente. En JSX, una etiqueta en minúscula es un elemento HTML, así
+          que el navegador creaba un <code>&lt;n&gt;</code> vacío y
+          <strong>no pintaba nada, sin lanzar ningún error</strong>. Cinco puntos
+          de la interfaz llevaban meses sin icono. La prueba de humo ahora
+          comprueba que toda etiqueta de una o dos letras sea HTML real.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= INTERACCIÓN ================= -->
+    <section id="interaccion">
+      <p class="rotulo">Comportamiento</p>
+      <h2>Interacción: el gesto según el dedo</h2>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Estado</th><th>Qué hace</th><th>Dónde</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Pulsación</strong> (<code>active</code>)</td>
+              <td>Reducción de escala: 99% en un botón grande, 95% en uno mediano, 90% en un icono.</td>
+              <td>Los tres dispositivos.</td>
+            </tr>
+            <tr>
+              <td><strong>Cursor encima</strong> (<code>hover</code>)</td>
+              <td><code>brightness(.96)</code> en botones; fondo <code>line</code> en pestañas inactivas; sombra suave en tarjetas pulsables.</td>
+              <td>Sólo con ratón.</td>
+            </tr>
+            <tr>
+              <td><strong>Foco</strong></td>
+              <td>Contorno de 1.5px en <code>primary</code>, separado 2px.</td>
+              <td>Sólo con teclado (<code>:focus-visible</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Deshabilitado</strong></td>
+              <td>Opacidad al 35–40% y cursor bloqueado.</td>
+              <td>Los tres dispositivos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Cuanto más pequeño el elemento, más se encoge</h3>
+      <p>
+        No es capricho: el dedo <em>tapa</em> lo que pulsa. En un botón de ancho
+        completo se ve el borde moverse aunque el pulgar cubra el centro, y un 1%
+        basta. En un icono de 36px el dedo lo tapa entero, así que la
+        confirmación tiene que notarse en el marco: de ahí el 90%.
+      </p>
+
+      <h3>Por qué el hover vive en CSS y no en clases</h3>
+      <p>
+        Los colores de fondo de botones y pestañas llegan en
+        <code>style={{}}</code> en línea, y un estilo en línea gana a cualquier
+        clase de Tailwind. Un <code>hover:bg-line</code> ahí no haría nada. Por
+        eso los tres estados van en un bloque de <code>index.css</code>:
+      </p>
+      <div class="prueba">@media (hover: hover) and (pointer: fine) { … }</div>
+      <p>
+        La condición importa. <code>hover: hover</code> excluye las pantallas
+        táctiles, donde el navegador simula un <em>hover</em> pegajoso que deja el
+        botón resaltado después de tocarlo. <code>pointer: fine</code> excluye
+        además el lápiz y el mando. Sólo entra quien tiene ratón de verdad.
+      </p>
+
+      <h3>Movimiento reducido</h3>
+      <p>
+        <code>prefers-reduced-motion</code> corta todas las animaciones a 0.01ms.
+        Afecta al temblor del PIN erróneo y al deslizamiento de las hojas. La
+        información nunca depende del movimiento: el PIN incorrecto se dice
+        también con texto y color.
+      </p>
+    </section>
+
+    <!-- ================= MARCA ================= -->
+    <section id="marca">
+      <p class="rotulo">Identidad</p>
+      <h2>La marca</h2>
+
+      <div class="marca-tira">
+        <figure>
+          <div class="logotipo">ESTAJOS</div>
+          <figcaption>Logotipo · 15px · 0.3em</figcaption>
+        </figure>
+        <figure>
+          <svg width="88" height="88" viewBox="0 0 512 512" aria-label="Icono de ESTAJOS">
+            <rect width="512" height="512" rx="112" fill="#101820"/>
+            <rect x="150" y="140" width="46" height="232" rx="10" fill="#EEF1F4"/>
+            <rect x="150" y="140" width="220" height="46" rx="10" fill="#EEF1F4"/>
+            <rect x="150" y="233" width="170" height="46" rx="10" fill="#24597F"/>
+            <rect x="150" y="326" width="220" height="46" rx="10" fill="#EEF1F4"/>
+          </svg>
+          <figcaption>Icono de aplicación</figcaption>
+        </figure>
+        <figure>
+          <svg width="44" height="44" viewBox="0 0 512 512" aria-label="Icono a tamaño pequeño">
+            <rect width="512" height="512" rx="112" fill="#101820"/>
+            <rect x="150" y="140" width="46" height="232" rx="10" fill="#EEF1F4"/>
+            <rect x="150" y="140" width="220" height="46" rx="10" fill="#EEF1F4"/>
+            <rect x="150" y="233" width="170" height="46" rx="10" fill="#24597F"/>
+            <rect x="150" y="326" width="220" height="46" rx="10" fill="#EEF1F4"/>
+          </svg>
+          <figcaption>a 44px</figcaption>
+        </figure>
+      </div>
+
+      <h3>El logotipo</h3>
+      <p>
+        «ESTAJOS» en mayúsculas, Instrument Sans 600, 15px, con un espaciado de
+        letras muy abierto: <strong>0.3em en la pantalla de PIN y 0.22em en la
+        cabecera de Central</strong>. El espaciado es lo que convierte una palabra
+        en un logotipo. Y es el único texto de la aplicación que
+        <strong>no crece nunca</strong>: 15px en teléfono, en tablet y en monitor.
+      </p>
+
+      <h3>El icono</h3>
+      <p>
+        Una <strong>E</strong> construida con cuatro barras sobre
+        <code>navyDark</code>. La barra central va en <code>primary</code>: es el
+        único acento del sistema, aplicado también aquí. La forma tiene doble
+        lectura buscada — es la inicial, y son las líneas de un parte.
+      </p>
+      <p>
+        Se dibujó como cuatro rectángulos, sin tipografía, por una razón práctica:
+        <strong>un icono que depende de una fuente se rompe donde esa fuente no
+        está</strong>, y los iconos se rasterizan fuera del navegador. A 16px en
+        una pestaña las cuatro barras siguen leyéndose; una «E» tipográfica con
+        remates finos, no.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Fichero</th><th>Tamaño</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td><code>favicon.svg</code></td><td>vectorial</td><td>Pestaña del navegador, cualquier resolución.</td></tr>
+            <tr><td><code>favicon.ico</code></td><td>16 · 32 · 48</td><td>Navegadores antiguos y accesos directos de escritorio.</td></tr>
+            <tr><td><code>icono-192.png</code> · <code>icono-512.png</code></td><td>192 · 512</td><td>Los dos tamaños que exige el manifiesto.</td></tr>
+            <tr><td><code>icono-recortable-192/512.png</code></td><td>192 · 512</td><td>Versión <em>maskable</em>: Android recorta el icono con la forma del sistema.</td></tr>
+            <tr><td><code>apple-touch-icon.png</code></td><td>180</td><td>iOS. Cuadrado y opaco: el sistema pone él la esquina redondeada.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Qué es «recortable» y por qué hay dos versiones</h3>
+      <p>
+        Android no respeta la forma del icono: lo recorta con la silueta que tenga
+        el sistema —círculo, cuadrado redondeado, gota— y garantiza sólo el
+        <strong>80% central</strong>. Un icono normal metido en ese molde pierde
+        las esquinas. La versión recortable dibuja la misma E al 62% sobre un
+        fondo que llena el lienzo entero: se puede recortar como sea, que la marca
+        nunca toca el borde.
+      </p>
+    </section>
+
+    <!-- ================= PWA ================= -->
+    <section id="pwa">
+      <p class="rotulo">Identidad</p>
+      <h2>Instalable en la pantalla de inicio</h2>
+      <p>
+        Un encargado no abre un navegador y teclea una dirección estando de pie
+        junto a una furgoneta. Abre un icono. Por eso la aplicación se instala.
+      </p>
+
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Pieza</th><th>Qué aporta</th></tr></thead>
+          <tbody>
+            <tr><td><code>manifest.webmanifest</code></td><td>Nombre, iconos, <code>start_url</code>, y <code>display: standalone</code> — que quita la barra del navegador.</td></tr>
+            <tr><td><code>sw.js</code></td><td>Service worker. Requisito para que el navegador ofrezca instalar, y lo que hace que el armazón abra sin cobertura.</td></tr>
+            <tr><td>Metaetiquetas de iOS</td><td>Safari no lee el manifiesto: la pantalla completa, el título y el icono se piden aparte en el HTML.</td></tr>
+            <tr><td><code>theme_color</code> <code>#FFFFFF</code></td><td>Pinta la barra de estado. Blanco porque la cabecera de la aplicación es blanca y así no hay costura.</td></tr>
+            <tr><td><code>background_color</code> <code>#EEF1F4</code></td><td>La pantalla de arranque, antes de que React monte. Es <code>appBg</code>: al aparecer el contenido, el fondo ya estaba.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Qué se guarda y qué no</h3>
+      <p>
+        El service worker cachea <strong>el armazón</strong>: HTML, JavaScript,
+        CSS, iconos. Los nombres que genera Vite llevan un hash, así que un
+        fichero guardado nunca queda obsoleto — cuando cambia, cambia su nombre.
+      </p>
+      <p>
+        Lo que <strong>no</strong> se guarda, a propósito, es ningún dato. Todo lo
+        que va a Supabase es de otro origen y el service worker lo deja pasar sin
+        tocarlo. La razón no es técnica sino de producto:
+        <strong>un parte servido desde caché sería peor que un error
+        honesto</strong>. Si no hay red, el encargado tiene que saber que su parte
+        no ha subido, no ver una copia de ayer con aspecto de estar al día.
+      </p>
+      <p>
+        El registro sólo ocurre en producción. En desarrollo, un service worker
+        sirve versiones viejas del armazón y hace perder media tarde persiguiendo
+        un cambio que sí estaba.
+      </p>
+    </section>
+
+    <!-- ================= REGLAS ================= -->
+    <section id="reglas">
+      <p class="rotulo">Para quien toque esto mañana</p>
+      <h2>Reglas de oro</h2>
+      <ul class="lista">
+        <li><strong>Ningún color escrito a mano.</strong> Si el token no existe, se añade a <code>theme.js</code>; no se escribe un <code>#</code> en un componente.</li>
+        <li><strong>Clase antes que estilo en línea.</strong> La clase admite <code>hover:</code>, <code>focus:</code> y prefijos responsivos; el estilo en línea no, y además gana, así que bloquea.</li>
+        <li><strong>Un solo botón primario por pantalla.</strong> Dos acciones principales son ninguna.</li>
+        <li><strong>Jerarquía con tamaño y color, nunca con grosor.</strong> El peso 700 no existe en este sistema.</li>
+        <li><strong>Toda cantidad va en <code>.cifra</code>.</strong> Sin cifras tabulares, una columna de importes no se puede comparar.</li>
+        <li><strong>Nada baja de 44px de zona táctil</strong> en ningún dispositivo, ratón incluido.</li>
+        <li><strong>Si dos elementos se apilan, comparten contenedor.</strong> Anchos distintos en la misma columna se ven, aunque nadie sepa decir qué falla.</li>
+        <li><strong>Los metadatos no crecen con la pantalla.</strong> Crecen los títulos y las cifras; lo demás se mantiene compacto a propósito.</li>
+        <li><strong>Nunca <code>hover</code> sin <code>(hover: hover)</code>.</strong> En táctil deja el botón resaltado después de tocarlo.</li>
+        <li><strong>El color nunca es el único portador de información.</strong> Un <code>StatusDot</code> siempre lleva una palabra al lado.</li>
+        <li><strong>Un componente nuevo sale de <code>primitives.jsx</code></strong> o se añade ahí. No se escribe un <code>&lt;button&gt;</code> suelto con clases a mano.</li>
+      </ul>
+
+      <h3>Lo que este sistema decide no hacer</h3>
+      <ul class="lista">
+        <li><strong>Modo oscuro.</strong> Se usa a plena luz, en el campo. Un tema oscuro se lee peor bajo el sol.</li>
+        <li><strong>Botones más pequeños en el ordenador.</strong> Se propuso bajar de 48 a 44px aprovechando la precisión del ratón; se descartó. La misma aplicación corre en tablet táctil y el ahorro no se ve.</li>
+        <li><strong>Menú lateral en pantallas anchas.</strong> Las pestañas horizontales funcionan en los tres tamaños. Dos patrones de navegación es uno de más.</li>
+        <li><strong>Animaciones de entrada.</strong> Sólo se mueve lo que entra desde fuera de la pantalla: hojas y wizard. Una tarjeta que aparece con un fundido retrasa la lectura.</li>
+        <li><strong>Un cuarto quiebre para monitores grandes.</strong> A 1920px, 896px centrados se sostienen. Se añadirá cuando alguien se queje, no antes.</li>
+      </ul>
+    </section>
+
+    <!-- ================= DEUDA ================= -->
+    <section id="deuda">
+      <p class="rotulo">Honestidad</p>
+      <h2>Lo que queda abierto</h2>
+
+      <div class="hueco">
+        <h4>La tipografía no está unificada <span class="estado abierto">abierto</span></h4>
+        <p>
+          Conviven dos escalas: valores en píxeles elegidos a mano
+          (<code>text-[11px]</code>, <code>text-[13px]</code>…) y clases por
+          defecto de Tailwind (<code>text-xs</code>, <code>text-sm</code>,
+          <code>text-lg</code>). La escala responsiva funciona sobre las dos
+          porque las pisa por nombre de clase, pero <strong>el sistema descrito en
+          este documento es más limpio que el código que lo implementa</strong>.
+          La salida es unificar en clases semánticas — <code>.t-body</code>,
+          <code>.t-title</code>, <code>.t-cifra</code> — y sustituir el bloque de
+          consultas de medios por ellas. No corre prisa: hoy no estorba.
+        </p>
+      </div>
+
+      <div class="hueco">
+        <h4>El token <code>gold</code> ya no es dorado <span class="estado abierto">abierto</span></h4>
+        <p>
+          Vale <code>#6B7684</code>, un gris azulado, y se llama «gold» porque
+          viene de un tema anterior donde sí lo era. Además apenas se usa: las
+          variantes que lo pedían acabaron pintando <code>navyDark</code>.
+          <strong>O se le da un uso real y un nombre honesto, o se borra.</strong>
+        </p>
+      </div>
+
+      <div class="hueco">
+        <h4>El primer arranque sin red no funciona <span class="estado abierto">abierto</span></h4>
+        <p>
+          El service worker cachea sobre la marcha, no precarga. Quien abra la
+          aplicación por primera vez sin cobertura no verá nada. Resolverlo
+          requiere precargar el manifiesto de assets de Vite, y ahí sí compensaría
+          una dependencia como <code>vite-plugin-pwa</code>. Se deja anotado
+          porque es una decisión de coste, no un descuido.
+        </p>
+      </div>
+
+      <div class="hueco resuelto">
+        <h4>Central sin sistema responsivo <span class="estado cerrado">cerrado</span></h4>
+        <p>
+          Venía del proyecto anterior con once contenedores a 448px fijos y
+          ninguna regla responsiva. Hoy sigue el contenedor único, hereda la
+          paleta por la escala <code>gray</code> y comparte radios y tipografía
+          con Campo.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>

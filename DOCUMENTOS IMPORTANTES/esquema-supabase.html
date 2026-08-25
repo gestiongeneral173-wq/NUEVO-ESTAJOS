@@ -1,0 +1,535 @@
+<title>El esquema de ESTAJOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --ground: #EEF1F4;
+    --surface: #FFFFFF;
+    --ink: #101820;
+    --ink-soft: #2B3A4A;
+    --muted: #66707C;
+    --line: #D7DEE5;
+    --line-soft: #E3E9EE;
+    --accent: #24597F;
+    --accent-soft: rgba(36, 89, 127, 0.10);
+    --danger: #A23B3B;
+    --shadow: 0 1px 2px rgba(16, 24, 32, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0C1319;
+      --surface: #141E27;
+      --ink: #E7ECF1;
+      --ink-soft: #C2CCD6;
+      --muted: #8B96A2;
+      --line: #26333F;
+      --line-soft: #1E2A34;
+      --accent: #6FA5CE;
+      --accent-soft: rgba(111, 165, 206, 0.13);
+      --danger: #D07C7C;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0C1319;
+    --surface: #141E27;
+    --ink: #E7ECF1;
+    --ink-soft: #C2CCD6;
+    --muted: #8B96A2;
+    --line: #26333F;
+    --line-soft: #1E2A34;
+    --accent: #6FA5CE;
+    --accent-soft: rgba(111, 165, 206, 0.13);
+    --danger: #D07C7C;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .envoltorio {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  code, .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  header { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    margin: 0;
+    max-width: 40ch;
+    font-size: 1.0625rem;
+    color: var(--ink-soft);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .meta b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  .titulo-seccion { display: flex; flex-direction: column; gap: 0.35rem; }
+  .titulo-seccion p { margin: 0; color: var(--muted); font-size: 0.9375rem; max-width: 58ch; }
+
+  .patrones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+  }
+
+  .patron {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-shadow: var(--shadow);
+  }
+  .patron h3 { margin: 0; font-size: 0.9375rem; font-weight: 500; }
+  .patron h3 code { color: var(--accent); font-size: 0.875rem; }
+  .patron p { margin: 0; font-size: 0.875rem; color: var(--ink-soft); }
+
+  .cadena-marco { overflow-x: auto; padding-bottom: 0.5rem; }
+
+  .cadena {
+    display: grid;
+    grid-template-columns: auto auto auto auto auto;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    min-width: 42rem;
+  }
+
+  .nodo {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .nodo.destino { border-color: var(--accent); color: var(--accent); }
+  .nodo.resta { border-color: var(--danger); color: var(--danger); }
+
+  .paso {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .paso span { display: block; color: var(--line); font-size: 1rem; line-height: 1; }
+
+  .cadena-nota {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+    max-width: 64ch;
+  }
+
+  .grupo { display: flex; flex-direction: column; gap: 0; }
+
+  .grupo-cabecera {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .grupo-cabecera h2 { font-size: 1.15rem; }
+  .grupo-cabecera .cuenta {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabla-ficha {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 0.35rem 2rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  @media (max-width: 40rem) {
+    .tabla-ficha { grid-template-columns: 1fr; gap: 0.5rem; }
+  }
+
+  .tabla-nombre {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--accent);
+    align-self: start;
+    word-break: break-word;
+  }
+
+  .tabla-cuerpo { display: flex; flex-direction: column; gap: 0.6rem; }
+  .tabla-cuerpo p { margin: 0; }
+  .proposito { font-size: 1rem; color: var(--ink); max-width: 62ch; }
+  .detalle { font-size: 0.875rem; color: var(--muted); max-width: 66ch; }
+  .detalle code { color: var(--ink-soft); font-size: 0.8125rem; }
+
+  .aviso {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    background: var(--accent-soft);
+    border-left: 2px solid var(--accent);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0 3px 3px 0;
+    max-width: 62ch;
+  }
+  .aviso code { font-size: 0.75rem; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    max-width: 64ch;
+  }
+  footer code { color: var(--ink-soft); }
+
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="envoltorio">
+
+  <header>
+    <p class="eyebrow">ESTAJOS · base de datos</p>
+    <h1>El esquema de ESTAJOS</h1>
+    <p class="standfirst">Para qué sirve cada tabla, y cómo un día de trabajo en el campo acaba convertido en un pago.</p>
+    <div class="meta">
+      <span><b>16</b> tablas</span>
+      <span><b>3</b> vistas</span>
+      <span>Postgres · Supabase</span>
+      <span>esquema <code>public</code></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="titulo-seccion">
+      <h2>Tres cosas que se repiten en casi todas</h2>
+      <p>Entender estas tres explica la mitad del esquema. Aparecen una y otra vez, y siempre significan lo mismo.</p>
+    </div>
+    <div class="patrones">
+      <div class="patron">
+        <h3><code>org_id</code> — de quién es la fila</h3>
+        <p>Casi toda tabla lo lleva. Es lo que separa una empresa de otra: las políticas de seguridad comparan ese <code>org_id</code> con el de tu sesión antes de dejarte ver nada.</p>
+      </div>
+      <div class="patron">
+        <h3><code>pago_id</code> — el candado</h3>
+        <p>Mientras está vacío, la fila se puede corregir. En cuanto lleva un pago, está liquidada: un disparador impide modificarla o borrarla hasta que se anule ese pago.</p>
+      </div>
+      <div class="patron">
+        <h3>Tarifas copiadas, no consultadas</h3>
+        <p><code>jornadas.tarifa_hora</code>, <code>plazas_vehiculo.tarifa_aplicada</code> y <code>temporales.tarifa_hora</code> guardan la cifra del día. Subir una tarifa hoy no reescribe lo que se trabajó ayer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="titulo-seccion">
+      <h2>Del parte al pago</h2>
+      <p>El recorrido que siguen los datos. Todo lo demás del esquema existe para sostener esta cadena.</p>
+    </div>
+    <div class="cadena-marco">
+      <div class="cadena">
+        <div class="nodo">partes</div>
+        <div class="paso"><span>&rarr;</span>una línea por persona</div>
+        <div class="nodo">jornadas</div>
+        <div class="paso"><span>&rarr;</span>liquidar_trabajador()</div>
+        <div class="nodo destino">pagos</div>
+
+        <div class="nodo">vehiculos</div>
+        <div class="paso"><span>&rarr;</span>una línea por día</div>
+        <div class="nodo">plazas_vehiculo</div>
+        <div class="paso"><span>&rarr;</span>liquidar_vehiculo()</div>
+        <div class="nodo destino">pagos</div>
+
+        <div></div>
+        <div></div>
+        <div class="nodo resta">adelantos</div>
+        <div class="paso"><span>&rarr;</span>se restan del neto</div>
+        <div></div>
+      </div>
+    </div>
+    <p class="cadena-nota">Liquidar no borra nada: escribe el <code>id</code> del pago en el <code>pago_id</code> de cada jornada, cada día de furgoneta y cada adelanto que entra en él. Por eso siempre se puede reconstruir de qué se compone un recibo — hasta que la purga de 60 días se lleva el detalle, que es lo único que se pierde a propósito.</p>
+  </section>
+
+  <section class="grupo">
+    <div class="grupo-cabecera">
+      <h2>El armazón</h2>
+      <p class="eyebrow">Quién es quién</p>
+      <span class="cuenta">5 tablas</span>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">organizaciones</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">La empresa. Todo lo demás cuelga de aquí.</p>
+        <p class="detalle">Poco más que un <code>nombre</code> y una <code>moneda</code>. Su valor está en ser el ancla del <code>org_id</code>: si algún día hay dos empresas en la misma base, ninguna ve nada de la otra.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">ajustes</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Lo que se configura una vez por empresa. Una sola fila por organización.</p>
+        <p class="detalle"><code>tarifa_temporal</code>, el <code>panico_hash</code> del corte de emergencia, y los dos punteros del candado de ciclos — <code>ultimo_ciclo_q_cerrado</code> y <code>ultimo_ciclo_m_cerrado</code> — que marcan hasta dónde está cerrada la nómina y qué bloque toca cobrar ahora.</p>
+        <p class="detalle">La regla del chofer vive aquí en dos números: <code>umbral_chofer</code> (7,00 €/h) y <code>plus_chofer</code> (6,00 €). Quien cobra por debajo del umbral se lleva el plus el día que conduce; quien cobra por encima, su sueldo normal y nada más. <code>tarifa_chofer</code> sigue en la tabla pero <strong>ya no la usa nadie</strong>: era el suelo por hora de la regla anterior.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">perfiles</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">El puente entre el usuario que inicia sesión y esta base de datos.</p>
+        <p class="detalle">Dice de qué organización es un <code>user_id</code>, si es <code>admin</code> o <code>encargado</code>, y a qué ficha de <code>trabajadores</code> corresponde. Sin fila aquí, un usuario autenticado no es nadie.</p>
+        <p class="aviso">Las tres funciones sobre las que se apoya toda la seguridad — <code>mi_org()</code>, <code>mi_rol()</code> y <code>mi_trabajador()</code> — no leen de ningún otro sitio. Si esta tabla está mal, todo lo demás está mal.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">trabajadores</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">El padrón: toda la gente con ficha.</p>
+        <p class="detalle">Nombre, teléfono, cuenta, <code>tarifa_hora</code>, y <code>payment_period</code> — si cobra por quincenas o por meses. <code>es_encargado</code> decide quién puede entrar a Campo con PIN.</p>
+        <p class="detalle">Nadie se borra: dar de baja pone <code>activo = false</code> y sella <code>baja_at</code>, para que un pago de hace tres meses no se quede sin nombre. <code>payment_period_pendiente</code> aparca un cambio de periodicidad hasta que cierre el ciclo en curso.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">vehiculos</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Las furgonetas. Cobran por su cuenta, aparte de la gente que llevan.</p>
+        <p class="detalle"><code>plazas_totales</code> es el tope del equipo en nómina — la base rechaza un parte que lo supere. Es un dato informativo, y por eso no se mide contra los temporales: lo que importa es el coste por plaza, no si caben ocho u once. <code>tarifa_plaza</code> es lo que gana la furgoneta por cada plaza ocupada y día. Baja lógica, igual que los trabajadores.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <div class="grupo-cabecera">
+      <h2>Lo que pasa en el campo</h2>
+      <p class="eyebrow">El día de trabajo</p>
+      <span class="cuenta">4 tablas</span>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">partes</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">La cabecera de un día: esta furgoneta, este día, esta gente.</p>
+        <p class="detalle">Un parte por furgoneta y día, garantizado por un índice único. Guarda <code>chofer_id</code>, <code>encargado_id</code> (quién lleva la insignia a bordo, opcional) y <code>registrado_por</code> (quién lo envió — eso es lo que decide de quién es el parte y quién puede acompletarlo).</p>
+        <p class="detalle">Hay además un parte especial por día con <code>vehiculo_id</code> nulo: es donde caen las horas que apunta la oficina a mano, sin furgoneta de por medio.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">jornadas</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Lo que hizo cada persona ese día. Es la línea que acaba pagándose.</p>
+        <p class="detalle"><code>horas</code> y <code>destajo</code> — puede valer una cosa, la otra o las dos, pero nunca cero las dos. El <code>rol</code> dice si iba de chofer o de pasajero, y <code>origen</code> si vino de Campo o de Central. Una sola jornada por persona y día.</p>
+        <p class="detalle"><code>horas_central</code> y <code>destajo_central</code> guardan <strong>aparte</strong> lo que la oficina añadió encima de lo fichado. Se guardan separadas y no sumadas para poder enseñarlo tal cual: «10+2», diez de campo y dos de oficina.</p>
+        <p class="detalle"><code>plus_chofer</code> es el plus por conducir, <strong>congelado</strong> el día que se registró, igual que la tarifa. Si mañana cambian los seis euros o el umbral, lo de ayer no se reescribe.</p>
+        <p class="aviso"><code>oculta</code> es cómo se «borra» una jornada que ya se pagó: la fila se queda respaldando su pago y deja de verse. Sin pagar, borrar borra de verdad — y entonces la furgoneta de ese día recuenta sus plazas.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">temporales</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Gente sin ficha que echó un día suelto.</p>
+        <p class="detalle">Solo un nombre escrito a mano, horas, destajo y la <code>tarifa_hora</code> que se le copió al crearlo. No entran en nómina ni tienen saldo: la base no les paga, se les paga en mano. Lo que Central enseña —sus horas por su tarifa más su destajo— es una cuenta de la pantalla, no una fila de <code>pagos</code>. <strong>Se conservan como todo lo demás</strong> hasta que la purga de los 60 días se los lleva; Central los revisa desde la pestaña Registros, con filtro por día.</p>
+        <p class="aviso">Ocupan asiento, y el asiento se paga: cada temporal suma una plaza en <code>plazas_vehiculo</code>, igual que cualquiera del equipo. Lo que cobra la furgoneta es el sitio ocupado, no la nómina de quien lo ocupa.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">plazas_vehiculo</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Lo que gana la furgoneta ese día: tantas plazas como gente llevó.</p>
+        <p class="detalle">Una fila por vehículo y fecha, con la <code>tarifa_aplicada</code> del momento. La escribe sola el envío del parte, contando <strong>a todos los que iban dentro</strong>: las jornadas del equipo más los temporales. Ocho en nómina y tres eventuales son once plazas.</p>
+        <p class="detalle">El número no se queda congelado. Borrar una jornada sin pagar recuenta el día, y agregar o quitar un temporal también — de eso se encarga un disparador sobre <code>temporales</code>, porque Central los borra con un DELETE directo sin pasar por ninguna función. Sin él, quitar a un eventual dejaba a la furgoneta cobrando una plaza fantasma.</p>
+        <p class="detalle">El límite de <code>plazas_totales</code> de la furgoneta se comprueba solo contra el equipo en nómina. Es un dato informativo: lo que importa es el coste por plaza, no si caben ocho u once.</p>
+        <p class="aviso"><code>editada_manual</code> es la protección de Central: si la oficina corrige las plazas de un día a mano, ni un reenvío del parte ni ningún recuento posterior las pisan. Lo ya liquidado tampoco se toca nunca.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <div class="grupo-cabecera">
+      <h2>El dinero</h2>
+      <p class="eyebrow">De lo devengado al recibo</p>
+      <span class="cuenta">4 tablas</span>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">adelantos</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Dinero entregado a cuenta antes de la liquidación.</p>
+        <p class="detalle">Va a una persona <em>o</em> a una furgoneta, nunca a las dos: hay una restricción que lo impide. Se resta del neto al liquidar, y su <code>pago_id</code> deja constancia de en qué pago se descontó.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">listas_pago</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">La hoja de pago que se prepara y se entrega. Es el papel, no el asiento.</p>
+        <p class="detalle">Tipo (gente o furgonetas), ciclo, el rango de fechas que cubre, el <code>total</code> y el <code>estado</code>: abierta, pagada o cancelada.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">listas_pago_items</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Las líneas de esa hoja: a quién y cuánto.</p>
+        <p class="detalle">Guarda el <code>nombre</code> en texto además del identificador, para que una lista de hace meses siga leyéndose aunque a esa persona se le haya dado de baja después.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">pagos</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">El recibo. Lo que de verdad se pagó, a quién y por qué periodo.</p>
+        <p class="detalle">Un pago es de una persona <em>o</em> de una furgoneta, nunca de las dos. Guarda <code>total_devengado</code>, <code>total_adelantos</code> y el <code>neto</code>, y al crearse estampa su <code>id</code> en todo lo que liquida.</p>
+        <p class="aviso">Es la única tabla que la purga automática de 60 días no toca jamás. El desglose día a día de un pago antiguo puede desaparecer; el importe, el periodo y a quién se le pagó, no.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <div class="grupo-cabecera">
+      <h2>La puerta de campo</h2>
+      <p class="eyebrow">Entrar sin contraseña</p>
+      <span class="cuenta">2 tablas</span>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">pines_encargado</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">El PIN con el que un encargado entra a la aplicación de campo.</p>
+        <p class="detalle">El <code>pin_hash</code> es lo que se compara al entrar, y no se deshace. Al lado, <code>pin_claro</code> guarda el PIN entero para que Central pueda leerlo y dictárselo a su encargado; sale únicamente por <code>pines_activos()</code>, que comprueba que quien pregunta es administrador. Es un PIN de cuatro cifras para fichar horas, no una contraseña. <code>pin_ultimos</code> se queda por los PINes viejos, de cuando solo se conservaban los dos últimos dígitos.</p>
+        <p class="detalle">Uno activo por encargado, y <strong>ya no caduca</strong>: <code>expira_at</code> nace en <code>infinity</code>. Antes moría a los 30 días y el PIN dejaba de abrir Campo sin que nadie lo hubiera retirado. Se retira a propósito de dos maneras: generando otro o dando de baja al encargado.</p>
+        <p class="aviso">El navegador no valida el PIN contra esta tabla. Lo hace la Edge Function <code>campo-login</code>, la única pieza con la clave de servicio. Sin esa función desplegada, el teclado rechaza cualquier PIN aunque la base esté perfecta.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">intentos_pin</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">El freno contra quien pruebe PINs a ciegas.</p>
+        <p class="detalle">Apunta aciertos y fallos por huella de dispositivo. Un acierto limpia los fallos acumulados de esa huella — si no, al encargado al que le dan un PIN nuevo tampoco le entraría el nuevo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <div class="grupo-cabecera">
+      <h2>El rastro</h2>
+      <p class="eyebrow">Qué pasó y quién lo hizo</p>
+      <span class="cuenta">1 tabla</span>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">auditoria</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Quién hizo qué, cuándo, y con qué datos.</p>
+        <p class="detalle">Parte enviado, jornada acompletada, pago, lista cancelada, purga nocturna, botón de pánico. El <code>detalle</code> va en JSON, así que cada acción guarda lo suyo sin necesitar columnas nuevas. Ninguna pantalla la consulta: está para cuando hay que reconstruir qué pasó.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <div class="grupo-cabecera">
+      <h2>Las tres vistas</h2>
+      <p class="eyebrow">No guardan nada, calculan</p>
+      <span class="cuenta">3 vistas</span>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">v_jornadas_detalle</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Cada jornada con su contexto y su importe ya hecho.</p>
+        <p class="detalle">Junta la jornada con la fecha, la furgoneta y quién registró el parte, y añade el <code>total</code> ya calculado. Es de donde beben Central y las funciones de liquidación, así que <strong>es aquí donde vive la fórmula del dinero</strong>:</p>
+        <p class="aviso">(horas + horas de Central) × tarifa + destajo + destajo de Central + plus del chofer<br>
+        Esa misma cuenta está escrita otra vez en el navegador, en <code>importeJornada()</code>. <code>FRONTEND/scripts/test-calculos.mjs</code> compara las dos en cada prueba: si alguien toca una y no la otra, la pantalla enseñaría un número y el pago haría otro.</p>
+        <p class="detalle">La vista además <strong>esconde lo oculto</strong>: lleva un <code>where not oculta</code>, así que una jornada pagada y retirada desaparece de todas las pantallas de golpe.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">v_saldo_trabajador</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Lo que se le debe hoy a cada persona.</p>
+        <p class="detalle">Devengado pendiente menos adelantos pendientes, y los días trabajados que lo componen. Solo cuenta lo que aún no tiene <code>pago_id</code>.</p>
+      </div>
+    </div>
+
+    <div class="tabla-ficha">
+      <div class="tabla-nombre">v_saldo_vehiculo</div>
+      <div class="tabla-cuerpo">
+        <p class="proposito">Lo mismo, para cada furgoneta.</p>
+        <p class="detalle">Días de furgoneta pendientes menos sus adelantos.</p>
+        <p class="aviso">Las tres van con <code>security_invoker</code>: consultan con los permisos de quien pregunta, no con los de su dueño. Sin eso, un encargado podía leer por la vista los importes que la tabla le negaba, incluidos los de otra organización.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Las tablas viven en <code>BACKEND/supabase/migrations/0002_tablas.sql</code>; las vistas en <code>0003_vistas.sql</code>. Cada migración posterior explica en su cabecera qué cambia y por qué. Para saber si una base concreta las tiene todas puestas, se pega <code>BACKEND/scripts/comprobar-migraciones.sql</code> en el editor SQL de Supabase.
+  </footer>
+
+</div>

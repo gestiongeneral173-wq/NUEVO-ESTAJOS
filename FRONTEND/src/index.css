@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: #eef1f4;
+    color: #101820;
+    font-family:
+      "Instrument Sans",
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Cifras: monoespaciado tabular para que las columnas de números no bailen. */
+  .cifra {
+    font-family:
+      "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid #24597f;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Animaciones usadas por el PIN y las hojas modales. */
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-6px);
+  }
+  40%,
+  60% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==== Escala tipográfica responsiva (Doc1 §2.2) ====
+   Se pisan aquí las utilidades ya generadas en vez de sembrar `sm:`/`lg:` en los
+   ~230 puntos de llamada. Micro-texto y etiquetas casi no crecen a propósito; el
+   crecimiento se concentra en subtítulos, títulos y cifras.
+   ponytail: depende de los nombres de clase exactos; si algún día se unifica la
+   tipografía en clases semánticas (.t-body, .t-title…), esto se sustituye por ellas. */
+@media (min-width: 640px) {
+  .text-\[13px\] {
+    font-size: 14px;
+  }
+  .text-\[15px\] {
+    font-size: 16px;
+  }
+  .text-\[17px\] {
+    font-size: 19px;
+  }
+  .text-\[22px\] {
+    font-size: 25px;
+  }
+  .text-\[26px\] {
+    font-size: 30px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .eyebrow,
+  .text-\[10px\] {
+    font-size: 11px;
+  }
+  .text-\[11px\] {
+    font-size: 12px;
+  }
+  .text-xs,
+  .text-\[12px\] {
+    font-size: 13px;
+  }
+  .text-\[13px\] {
+    font-size: 14px;
+  }
+  .text-sm {
+    font-size: 15px;
+  }
+  .text-\[15px\] {
+    font-size: 17px;
+  }
+  .text-\[17px\] {
+    font-size: 21px;
+  }
+  .text-\[22px\] {
+    font-size: 28px;
+  }
+  .text-\[26px\] {
+    font-size: 34px;
+  }
+}
+
+/* ==== Estados de puntero (Doc3 §8.2 y §10.2) ====
+   Van en CSS y no como `hover:` de Tailwind porque el color de fondo de estos
+   elementos llega en `style={{}}` en línea, que gana a cualquier clase. */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    filter: brightness(0.96);
+  }
+  nav button:not([aria-current]):hover {
+    background: #d7dee5;
+    filter: none;
+  }
+  .card-interactiva:hover {
+    box-shadow:
+      0 0 0 1px rgba(16, 24, 32, 0.08),
+      0 2px 6px rgba(16, 24, 32, 0.05);
+  }
+}
